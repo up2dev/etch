@@ -1,36 +1,36 @@
-# Guide d'utilisation d'Etch
+# Etch user guide
 
-Etch (`@up2dev/etch`) est un éditeur Markdown pour Vue 3 en mode live preview : la syntaxe est rendue, et réapparaît là où se trouve le curseur. Ce guide couvre son intégration, du cas minimal aux usages avancés, avec un exemple de code pour chacun.
+Etch (`@up2dev/etch`) is a Markdown editor for Vue 3 with live preview: the syntax is rendered, and shown again where the cursor is. This guide covers its integration, from the minimal case to advanced uses, with a code example for each.
 
 ## Installation
 
-Etch s'installe comme une dépendance, puis ses styles s'importent une fois. Vue 3.5 ou plus est requis ; le package utilise le Vue de l'application.
-
-Depuis un registre npm, une fois le package publié :
+Etch is installed as a dependency, then its styles are imported once. Vue 3.5 or later is required; the package uses the application's Vue.
 
 ```bash
 npm install @up2dev/etch
 ```
 
-Lancer ensuite `npm install` à la racine du projet, puis importer les styles, une seule fois, là où l'éditeur est utilisé ou dans le point d'entrée de l'application :
+Import the styles once, where the editor is used or in the application entry point:
 
 ```js
 import "@up2dev/etch/style.scss"
 ```
 
-Ce que le package exporte :
+The package ships as source (`.vue` components, `.scss` styles): the project must compile them, for example with Vite, `@vitejs/plugin-vue` and `sass`.
 
-| Export | Rôle |
+What the package exports:
+
+| Export | Purpose |
 | --- | --- |
-| `Etch` | Composant éditeur |
-| `renderMarkdown` | Markdown vers HTML nettoyé, pour afficher une note hors éditeur |
-| `downloadMarkdown`, `readMarkdownFile` | Export et import de fichiers `.md` |
-| `messages` | Textes par défaut, français et anglais |
-| `@up2dev/etch/style.scss` | Styles de base, surchargeables |
+| `Etch` | Editor component |
+| `renderMarkdown` | Markdown to sanitized HTML, to display a note outside the editor |
+| `downloadMarkdown`, `readMarkdownFile` | Export and import of `.md` files |
+| `messages` | Default texts, French and English |
+| `@up2dev/etch/style.scss` | Base styles, customizable |
 
-## Premier éditeur
+## First editor
 
-Un `v-model` sur une chaîne suffit : le contenu de l'éditeur est cette chaîne Markdown, rien d'autre.
+A `v-model` on a string is enough: the editor content is that Markdown string, nothing else.
 
 ```vue
 <script setup>
@@ -38,33 +38,35 @@ import { ref } from "vue"
 import { Etch } from "@up2dev/etch"
 import "@up2dev/etch/style.scss"
 
-const content = ref("# Ma note\n\nPremier paragraphe.")
+const content = ref("# My note\n\nFirst paragraph.")
 </script>
 
 <template>
-  <Etch v-model="content" />
+  <Etch v-model="content" locale="en" />
 </template>
 ```
 
-Sans autre réglage, l'utilisateur dispose de :
+The default language is French; `locale="en"` switches the interface to English (see Language and texts).
 
-- la barre d'outils complète (titres, gras, italique, barré, code, lien, citation, listes, cases à cocher, tableau, annuler, rétablir, vue source, import, export) ;
-- le rendu en direct, avec la syntaxe qui réapparaît sous le curseur ;
-- les tableaux éditables, avec couleurs, fusions et redimensionnement ;
-- les liens ouverts par Ctrl + clic, les tags avec autocomplétion, la coloration du code.
+With no other setting, the user gets:
 
-Le bouton image n'apparaît que si l'upload est configuré (voir Images). `content` se met à jour à chaque frappe ; l'inverse fonctionne aussi : modifier `content` par le code remplace le texte de l'éditeur.
+- the full toolbar (headings, bold, italic, strikethrough, code, link, quote, lists, checkboxes, table, undo, redo, source view, import, export);
+- live rendering, with the syntax shown again under the cursor;
+- editable tables, with colors, merged cells and resizing;
+- links opened with Ctrl + click, tags with autocompletion, code highlighting.
 
-## Envelopper Etch dans un composant de champ
+The image button only appears when upload is configured (see Images). `content` is updated on every keystroke; the reverse also works: changing `content` from code replaces the editor text.
 
-Pour l'utiliser comme les autres champs d'un formulaire, Etch s'enveloppe dans un composant qui ajoute un libellé et un message d'erreur, puis transmet tout le reste. Exemple complet, sans dépendance autre que Vue et Etch :
+## Wrapping Etch in a form field component
+
+To use it like the other fields of a form, Etch can be wrapped in a component that adds a label and an error message, then forwards everything else. Complete example, with no dependency other than Vue and Etch:
 
 ```vue
 <script setup>
 import { computed, defineAsyncComponent, ref, useAttrs, useId } from "vue"
 import "@up2dev/etch/style.scss"
 
-// Chargement différé : CodeMirror n'est téléchargé qu'à l'affichage du champ
+// Lazy loading: CodeMirror is only downloaded when the field is displayed
 const Etch = defineAsyncComponent(() => import("@up2dev/etch").then((m) => m.Etch))
 
 defineOptions({ inheritAttrs: false })
@@ -81,13 +83,13 @@ const attrs = useAttrs()
 const id = useId()
 const editor = ref(null)
 
-// class et style restent sur le conteneur, le reste (props, événements) va à Etch
+// class and style stay on the wrapper, the rest (props, events) goes to Etch
 const editorAttrs = computed(() => {
   const { class: _class, style: _style, ...rest } = attrs
   return rest
 })
 
-// Même API qu'une ref sur Etch
+// Same API as a ref on Etch
 defineExpose({
   run: (name) => editor.value?.run(name),
   undo: () => editor.value?.undo(),
@@ -119,14 +121,14 @@ defineExpose({
 </template>
 ```
 
-Ce que fait ce composant :
+What this component does:
 
-- `inheritAttrs: false` et `editorAttrs` : toute prop ou tout événement d'Etch passé au champ (`tags`, `upload-image`, `locale`, `@tag-click`...) arrive à Etch sans être redéclaré. `v-bind` vient en dernier, donc une valeur passée explicitement remplace celles du composant.
-- `disabled` devient `readonly`, et le libellé sert de nom au fichier exporté.
-- `defineExpose` redonne l'API d'Etch : une ref sur le champ s'utilise comme une ref sur Etch, même pendant le chargement différé.
-- La validation reste hors du composant : le champ reçoit seulement le message à afficher dans `error`.
+- `inheritAttrs: false` and `editorAttrs`: any Etch prop or event passed to the field (`tags`, `upload-image`, `locale`, `@tag-click`...) reaches Etch without being declared again. `v-bind` comes last, so an explicitly passed value overrides the component's own.
+- `disabled` becomes `readonly`, and the label is used as the exported file name.
+- `defineExpose` restores the Etch API: a ref on the field works like a ref on Etch, even while it is lazy loading.
+- Validation stays outside the component: the field only receives the message to display in `error`.
 
-Utilisation :
+Usage:
 
 ```vue
 <script setup>
@@ -147,53 +149,54 @@ async function uploadImage(file) {
 <template>
   <MarkdownField
     v-model="content"
-    label="Contenu"
+    label="Content"
+    locale="en"
     :error="error"
     :upload-image="uploadImage"
-    :tags="['client', 'reunion']"
+    :tags="['client', 'meeting']"
     @tag-click="(tag) => console.log(tag)"
   />
 </template>
 ```
 
-L'adresse `/api/uploads` et le format de réponse sont des exemples, à adapter à votre API.
+The `/api/uploads` address and the response format are examples, to adapt to your API.
 
-## Référence du composant Etch
+## Etch component reference
 
 ### Props
 
-| Prop | Type | Défaut | Rôle |
+| Prop | Type | Default | Purpose |
 | --- | --- | --- | --- |
-| `v-model` | `String` | `""` | Contenu Markdown |
-| `v-model:source` | `Boolean` | `false` | Affiche le Markdown brut, sans rendu ; facultatif |
-| `readonly` | `Boolean` | `false` | Lecture seule : pas de barre d'outils, liens et tags ouverts d'un simple clic |
-| `toolbar` | `Boolean` | `true` | Affiche la barre d'outils |
-| `filename` | `String` | `"document"` | Nom du fichier exporté, `.md` ajouté si besoin |
-| `placeholder` | `String` | texte de la langue | Texte affiché quand l'éditeur est vide |
-| `upload-image` | `(file) => Promise<string>` | `null` | Envoie une image et renvoie son URL ; active le bouton image |
-| `locale` | `String` | `"fr"` | `fr` ou `en` |
-| `messages` | `Object` | `{}` | Surcharge de textes, même structure que `messages.fr` |
-| `tags` | `String[]` | `[]` | Tags proposés à l'autocomplétion, en plus de ceux de la note |
-| `@tag-click` | `(tag) => void` |  | Appelé sur Ctrl + clic sur un tag, ou simple clic en lecture seule |
+| `v-model` | `String` | `""` | Markdown content |
+| `v-model:source` | `Boolean` | `false` | Shows the raw Markdown, without rendering; optional |
+| `readonly` | `Boolean` | `false` | Read-only: no toolbar, links and tags open with a single click |
+| `toolbar` | `Boolean` | `true` | Shows the toolbar |
+| `filename` | `String` | `"document"` | Name of the exported file, `.md` added if needed |
+| `placeholder` | `String` | locale text | Text shown when the editor is empty |
+| `upload-image` | `(file) => Promise<string>` | `null` | Uploads an image and returns its URL; enables the image button |
+| `locale` | `String` | `"fr"` | `fr` or `en` |
+| `messages` | `Object` | `{}` | Text overrides, same structure as `messages.en` |
+| `tags` | `String[]` | `[]` | Tags offered by autocompletion, in addition to those in the note |
+| `@tag-click` | `(tag) => void` |  | Called on Ctrl + click on a tag, or a single click in read-only mode |
 
-`v-model` émet `update:modelValue` à chaque modification, `v-model:source` émet `update:source` quand l'utilisateur bascule la vue source.
+`v-model` emits `update:modelValue` on every change, `v-model:source` emits `update:source` when the user toggles the source view.
 
-### Méthodes et états exposés
+### Exposed methods and state
 
-Accessibles par une `ref` sur le composant :
+Available through a `ref` on the component:
 
-| Membre | Type | Rôle |
+| Member | Type | Purpose |
 | --- | --- | --- |
-| `run(name)` | `(string) => boolean` | Exécute une commande ; `false` en lecture seule ou si le nom est inconnu |
-| `undo()`, `redo()` | `() => boolean` | Annuler, rétablir |
-| `canUndo`, `canRedo` | `boolean` | Historique disponible |
-| `active` | `Object` | Formats sous le curseur, ex. `{ bold: true, heading: true }` |
-| `upload(files)` | `(File[]) => Promise<boolean>` | Envoie des images via `upload-image` et les insère au curseur |
-| `getTags()` | `() => string[]` | Tags de la note, sans doublon, triés |
-| `focus()` | `() => void` | Donne le focus à l'éditeur |
-| `view` | `EditorView` | Instance CodeMirror, pour un besoin non couvert |
+| `run(name)` | `(string) => boolean` | Runs a command; `false` in read-only mode or if the name is unknown |
+| `undo()`, `redo()` | `() => boolean` | Undo, redo |
+| `canUndo`, `canRedo` | `boolean` | History available |
+| `active` | `Object` | Formats under the cursor, e.g. `{ bold: true, heading: true }` |
+| `upload(files)` | `(File[]) => Promise<boolean>` | Uploads images through `upload-image` and inserts them at the cursor |
+| `getTags()` | `() => string[]` | Tags of the note, without duplicates, sorted |
+| `focus()` | `() => void` | Focuses the editor |
+| `view` | `EditorView` | CodeMirror instance, for needs the API does not cover |
 
-Noms acceptés par `run()` : `heading`, `bold`, `italic`, `strike`, `code`, `link`, `quote`, `bulletList`, `orderedList`, `taskList`, `table`, `codeBlock`, `horizontalRule`.
+Names accepted by `run()`: `heading`, `bold`, `italic`, `strike`, `code`, `link`, `quote`, `bulletList`, `orderedList`, `taskList`, `table`, `codeBlock`, `horizontalRule`.
 
 ```vue
 <script setup>
@@ -213,7 +216,7 @@ function insertTable() {
 
 ## Images
 
-Etch n'envoie rien lui-même : il appelle la fonction `upload-image` que vous fournissez, et insère l'URL qu'elle renvoie sous la forme `![nom du fichier](url)`.
+Etch uploads nothing itself: it calls the `upload-image` function you provide, and inserts the URL it returns as `![file name](url)`.
 
 ```vue
 <script setup>
@@ -231,8 +234,8 @@ async function uploadImage(file) {
     const { url } = await response.json()
     return url
   } catch (error) {
-    alert("L'image n'a pas pu être envoyée.")
-    return null // rien n'est inséré
+    alert("The image could not be uploaded.")
+    return null // nothing is inserted
   }
 }
 </script>
@@ -242,25 +245,25 @@ async function uploadImage(file) {
 </template>
 ```
 
-L'adresse `/api/uploads` et le format de réponse sont des exemples : ils dépendent de votre API.
+The `/api/uploads` address and the response format are examples: they depend on your API.
 
-Une fois `upload-image` fourni, trois façons d'ajouter une image :
+Once `upload-image` is set, there are three ways to add an image:
 
-| Action | Comportement |
+| Action | Behavior |
 | --- | --- |
-| Bouton image de la barre d'outils | Sélection d'un ou plusieurs fichiers, insérés au curseur |
-| Coller une image (capture d'écran) | Envoyée et insérée au curseur |
-| Glisser-déposer des fichiers | Envoyés et insérés à l'endroit du dépôt |
+| Toolbar image button | Select one or more files, inserted at the cursor |
+| Paste an image (screenshot) | Uploaded and inserted at the cursor |
+| Drag and drop files | Uploaded and inserted where they are dropped |
 
-Règles communes :
+Common rules:
 
-- Seuls les fichiers dont le type commence par `image/` sont envoyés ; les autres sont ignorés.
-- Plusieurs images sont envoyées une par une, dans l'ordre.
-- Si le presse-papiers contient aussi du texte (copie depuis Excel ou Word), c'est le texte qui est collé, pas l'image.
-- Renvoyer `null` ou une chaîne vide n'insère rien. Une erreur levée et non capturée remonte à l'application : mieux vaut la gérer dans `uploadImage`, comme ci-dessus.
-- L'API doit contrôler elle-même le type et la taille du fichier reçu.
+- Only files whose type starts with `image/` are uploaded; the others are ignored.
+- Several images are uploaded one by one, in order.
+- If the clipboard also contains text (copied from Excel or Word), the text is pasted, not the image.
+- Returning `null` or an empty string inserts nothing. An error thrown and not caught reaches the application: handle it in `uploadImage`, as above.
+- The API must check the type and size of the received file itself.
 
-Pour insérer une image déjà en ligne, sans upload, il suffit d'écrire sa syntaxe : `![Description](https://exemple.fr/image.png)`. Une image fournie par le build (`src/assets`) s'importe pour obtenir sa bonne adresse en production :
+To insert an image that is already online, without upload, just write its syntax: `![Description](https://example.com/image.png)`. An image provided by the build (`src/assets`) is imported to get its correct address in production:
 
 ```js
 import logoUrl from "@/assets/img/logo.png"
@@ -270,11 +273,11 @@ const content = ref(`![Logo](${logoUrl})`)
 
 ## Tags
 
-Un tag s'écrit `#mot` dans le texte (`#reunion`, `#projet/etch`). Il fait partie du Markdown : il est enregistré avec la note, sans rien à faire. Les trois branchements ci-dessous sont facultatifs.
+A tag is written `#word` in the text (`#meeting`, `#project/etch`). It is part of the Markdown: it is saved with the note, with nothing to do. The three integrations below are optional.
 
-### Proposer des tags à la saisie
+### Suggesting tags while typing
 
-Sans réglage, taper `#re` propose les tags déjà présents dans la note. Pour proposer aussi ceux du reste de l'application, passez-les à `tags` :
+With no setting, typing `#me` suggests the tags already in the note. To also suggest those from the rest of the application, pass them to `tags`:
 
 ```vue
 <script setup>
@@ -283,7 +286,7 @@ import { onMounted, ref } from "vue"
 const allTags = ref([])
 
 onMounted(async () => {
-  allTags.value = await api.getTags() // route à créer côté API
+  allTags.value = await api.getTags() // endpoint to create in your API
 })
 </script>
 
@@ -292,9 +295,9 @@ onMounted(async () => {
 </template>
 ```
 
-La liste s'affiche dès le deuxième caractère (`#r`), ou tout de suite avec Ctrl + Espace. Elle est filtrée pendant la frappe, sans doublon et sans tenir compte de la casse.
+The list appears from the second character (`#m`), or immediately with Ctrl + Space. It is filtered while typing, without duplicates and case-insensitively.
 
-### Réagir au clic sur un tag
+### Reacting to a tag click
 
 ```vue
 <Etch v-model="content" @tag-click="filterByTag" />
@@ -306,11 +309,11 @@ function filterByTag(tag) {
 }
 ```
 
-Le gestionnaire est appelé sur Ctrl + clic (Cmd + clic sur Mac), ou d'un simple clic en lecture seule. Sans gestionnaire, un clic sur un tag ne fait rien et aucune infobulle ne s'affiche.
+The handler is called on Ctrl + click (Cmd + click on Mac), or a single click in read-only mode. Without a handler, clicking a tag does nothing and no tooltip is shown.
 
-### Enregistrer les tags d'une note
+### Saving the tags of a note
 
-Pour filtrer les notes par tag côté API, envoyez la liste des tags avec le formulaire, grâce à `getTags()` :
+To filter notes by tag in your API, send the list of tags with the form, using `getTags()`:
 
 ```vue
 <script setup>
@@ -321,8 +324,8 @@ const editor = ref(null)
 const content = ref("")
 
 async function handleSubmit() {
-  const tags = editor.value.getTags() // ["client", "reunion"]
-  await saveNote({ content: content.value, tags }) // envoi propre au projet
+  const tags = editor.value.getTags() // ["client", "meeting"]
+  await saveNote({ content: content.value, tags }) // project-specific request
 }
 </script>
 
@@ -331,15 +334,15 @@ async function handleSubmit() {
 </template>
 ```
 
-Ne sont pas des tags : `# Titre` (espace après `#`), `#123` (que des chiffres), `a#b` (collé à un mot), et tout `#` dans du code, un lien ou une URL.
+Not tags: `# Title` (space after `#`), `#123` (digits only), `a#b` (attached to a word), and any `#` in code, a link or a URL.
 
-## Afficher, importer, exporter
+## Display, import, export
 
-### Afficher une note hors éditeur
+### Displaying a note outside the editor
 
-Deux possibilités selon le besoin.
+Two options depending on the need.
 
-Affichage simple, sans interaction (liste, page de détail, aperçu) : `renderMarkdown` convertit en HTML nettoyé. Le conteneur `etch-content` applique les couleurs et bordures des tableaux.
+Simple display, without interaction (list, detail page, preview): `renderMarkdown` converts to sanitized HTML. The `etch-content` container applies the table colors and borders.
 
 ```vue
 <script setup>
@@ -356,39 +359,39 @@ const html = computed(() => renderMarkdown(props.note.content))
 </template>
 ```
 
-`renderMarkdown` retire scripts, attributs d'événement, liens `javascript:` et styles hors couleur, alignement et largeur : son résultat peut aller dans `v-html` sans risque. Ne jamais mettre dans `v-html` du Markdown converti par un autre moyen sans le nettoyer.
+`renderMarkdown` removes scripts, event attributes, `javascript:` links and styles other than color, alignment and width: its output can safely go into `v-html`. Never put Markdown converted by other means into `v-html` without sanitizing it.
 
-Affichage avec le même rendu que l'éditeur (cases, liens et tags cliquables) : l'éditeur en lecture seule.
+Display with the same rendering as the editor (clickable checkboxes, links and tags): the editor in read-only mode.
 
 ```vue
 <Etch :model-value="note.content" readonly @tag-click="filterByTag" />
 ```
 
-### Importer et exporter un fichier .md
+### Importing and exporting a .md file
 
-Les boutons Importer et Exporter de la barre d'outils suffisent dans la plupart des cas. L'export utilise `filename`. L'import remplace le contenu de l'éditeur, sans étape d'annulation.
+The toolbar Import and Export buttons are enough in most cases. Export uses `filename`. Import replaces the editor content, without an undo step.
 
-Pour le faire depuis vos propres boutons :
+To do it from your own buttons:
 
 ```js
 import { downloadMarkdown, readMarkdownFile } from "@up2dev/etch"
 
-// Exporte la note dans compte-rendu.md
-downloadMarkdown(content.value, "compte-rendu")
+// Exports the note to meeting-notes.md
+downloadMarkdown(content.value, "meeting-notes")
 
-// Importe le fichier choisi dans un <input type="file">
+// Imports the file chosen in an <input type="file">
 async function onFile(event) {
   content.value = await readMarkdownFile(event.target.files[0])
 }
 ```
 
-Le fichier exporté est du Markdown standard. Les tableaux colorés, fusionnés, redimensionnés ou sans en-tête y sont écrits en HTML, avec leurs couleurs réelles : ils s'affichent dans tout lecteur qui accepte le HTML (VS Code, navigateur). Les plateformes qui retirent les styles, comme GitHub, montrent le tableau sans couleurs.
+The exported file is standard Markdown. Colored, merged, resized or headerless tables are written as HTML, with their actual colors: they display in any reader that accepts HTML (VS Code, browser). Platforms that strip styles, such as GitHub, show the table without colors.
 
-## Piloter l'éditeur par le code
+## Controlling the editor from code
 
-### Barre d'outils personnalisée
+### Custom toolbar
 
-Pour une barre réduite ou intégrée à votre mise en page, masquez celle d'Etch et appelez ses méthodes. `active` permet d'allumer le bouton du format sous le curseur.
+For a reduced toolbar or one built into your layout, hide the Etch toolbar and call its methods. `active` lets you highlight the button of the format under the cursor.
 
 ```vue
 <script setup>
@@ -412,17 +415,17 @@ const tools = ["bold", "italic", "bulletList", "link"]
     >
       {{ tool }}
     </button>
-    <button type="button" :disabled="!editor?.canUndo" @click="editor.undo()">Annuler</button>
+    <button type="button" :disabled="!editor?.canUndo" @click="editor.undo()">Undo</button>
   </div>
   <Etch ref="editor" v-model="content" :toolbar="false" />
 </template>
 ```
 
-`@mousedown.prevent` garde le focus dans l'éditeur au clic sur un bouton : sans lui, la sélection serait perdue avant que la commande s'applique.
+`@mousedown.prevent` keeps the focus in the editor when a button is clicked: without it, the selection would be lost before the command applies.
 
-### Mode source
+### Source mode
 
-Le mode source affiche le Markdown brut. La barre d'outils le bascule seule ; pour le piloter ou le connaître, liez `v-model:source` :
+Source mode shows the raw Markdown. The toolbar toggles it on its own; to control or read it, bind `v-model:source`:
 
 ```vue
 <script setup>
@@ -430,22 +433,22 @@ const raw = ref(false)
 </script>
 
 <template>
-  <label><input v-model="raw" type="checkbox" /> Markdown brut</label>
+  <label><input v-model="raw" type="checkbox" /> Raw Markdown</label>
   <Etch v-model="content" v-model:source="raw" />
 </template>
 ```
 
-### Lecture seule dynamique
+### Dynamic read-only mode
 
 ```vue
 <Etch v-model="content" :readonly="!canEdit" />
 ```
 
-Le passage en lecture seule s'applique sans recréer l'éditeur ; le texte et la position de défilement sont conservés.
+Switching to read-only applies without recreating the editor; the text and scroll position are kept.
 
-### Besoin non couvert : l'instance CodeMirror
+### Uncovered needs: the CodeMirror instance
 
-`view` donne accès à l'instance CodeMirror (`EditorView`). Exemple : insérer un texte au curseur.
+`view` gives access to the CodeMirror instance (`EditorView`). Example: inserting text at the cursor.
 
 ```js
 function insertSignature() {
@@ -456,13 +459,13 @@ function insertSignature() {
 }
 ```
 
-Toute modification passe alors par une transaction : elle met à jour le `v-model` et s'annule par Ctrl+Z, comme une saisie. À réserver aux cas que l'API d'Etch ne couvre pas.
+Any change then goes through a transaction: it updates the `v-model` and is undone with Ctrl+Z, like typing. Keep this for cases the Etch API does not cover.
 
-## Textes, langues et styles
+## Texts, languages and styles
 
-### Langue et textes
+### Language and texts
 
-Etch embarque ses textes en français et en anglais (`locale="fr"` ou `"en"`). `messages` remplace tout ou partie d'entre eux, y compris dans les sous-objets `toolbar` et `colors` :
+Etch ships its texts in French and English (`locale="fr"` or `"en"`). `messages` replaces all or part of them, including in the `toolbar` and `colors` sub-objects:
 
 ```vue
 <Etch
@@ -476,22 +479,22 @@ Etch embarque ses textes en français et en anglais (`locale="fr"` ou `"en"`). `
 />
 ```
 
-Clés disponibles, définies dans `src/messages.js` :
+Available keys, defined in `src/messages.js`:
 
-| Groupe | Clés |
+| Group | Keys |
 | --- | --- |
-| Général | `placeholder`, `linkHint`, `tagHint`, `cellMenu` |
-| Barre d'outils (`toolbar`) | `heading`, `bold`, `italic`, `strike`, `code`, `link`, `quote`, `bulletList`, `orderedList`, `taskList`, `table`, `image`, `undo`, `redo`, `source`, `import`, `export` |
-| Menu de tableau | `noColor`, `insertColumnRight`, `insertRowBelow`, `mergeRight`, `mergeDown`, `splitCell`, `removeRow`, `removeColumn`, `removeTable`, `autoWidths`, `addHeader`, `removeHeader` |
-| Couleurs (`colors`) | `gray`, `blue`, `cyan`, `green`, `yellow`, `red`, `purple` |
+| General | `placeholder`, `linkHint`, `tagHint`, `cellMenu` |
+| Toolbar (`toolbar`) | `heading`, `bold`, `italic`, `strike`, `code`, `link`, `quote`, `bulletList`, `orderedList`, `taskList`, `table`, `image`, `undo`, `redo`, `source`, `import`, `export` |
+| Table menu | `noColor`, `insertColumnRight`, `insertRowBelow`, `mergeRight`, `mergeDown`, `splitCell`, `removeRow`, `removeColumn`, `removeTable`, `autoWidths`, `addHeader`, `removeHeader` |
+| Colors (`colors`) | `gray`, `blue`, `cyan`, `green`, `yellow`, `red`, `purple` |
 
-La barre d'outils suit un changement de langue immédiatement. Le menu des tableaux, les infobulles et le placeholder prennent la langue au montage de l'éditeur (ou au passage en mode source).
+The toolbar follows a language change immediately. The table menu, tooltips and placeholder take the language when the editor is mounted (or when switching to source mode).
 
 ### Styles
 
-Les styles de `style.scss` sont volontairement minimaux et se surchargent à trois niveaux.
+The `style.scss` styles are deliberately minimal and can be customized at three levels.
 
-Variables SCSS, à la compilation :
+SCSS variables, at compile time:
 
 ```scss
 @use "@up2dev/etch/style.scss" with (
@@ -501,9 +504,9 @@ Variables SCSS, à la compilation :
 );
 ```
 
-Remplacer `$colors` remplace toute la palette du menu de tableau : chaque teinte définit trois intensités, de la plus claire à la plus forte.
+Replacing `$colors` replaces the whole table menu palette: each hue defines three intensities, from lightest to strongest.
 
-Variables CSS, au chargement ou par thème :
+CSS variables, at load time or per theme:
 
 ```css
 .etch,
@@ -514,22 +517,22 @@ Variables CSS, au chargement ou par thème :
 }
 ```
 
-| Variable | Rôle |
+| Variable | Purpose |
 | --- | --- |
-| `--etch-border` | Bordures des tableaux, du menu, des citations |
-| `--etch-radius` | Arrondi des boutons et du menu |
-| `--etch-font-mono` | Police du code |
-| `--etch-code-bg` | Fond du code |
-| `--etch-caret` | Couleur du curseur de saisie |
-| `--etch-active-bg`, `--etch-active-color` | Bouton actif de la barre d'outils |
-| `--etch-toolbar-border` | Ligne sous la barre d'outils |
-| `--etch-menu-bg`, `--etch-menu-color` | Menu de tableau et liste d'autocomplétion |
-| `--etch-tag-bg`, `--etch-tag-color` | Étiquettes de tags |
-| `--etch-cell-padding` | Marge intérieure des cellules |
-| `--etch-table-gutter` | Retrait gauche et droit des tableaux |
-| `--etch-<teinte>-<1 à 3>` | Couleurs de cellules, ex. `--etch-green-1` |
+| `--etch-border` | Borders of tables, menu, quotes |
+| `--etch-radius` | Corner radius of buttons and menu |
+| `--etch-font-mono` | Code font |
+| `--etch-code-bg` | Code background |
+| `--etch-caret` | Text cursor color |
+| `--etch-active-bg`, `--etch-active-color` | Active toolbar button |
+| `--etch-toolbar-border` | Line under the toolbar |
+| `--etch-menu-bg`, `--etch-menu-color` | Table menu and autocompletion list |
+| `--etch-tag-bg`, `--etch-tag-color` | Tag labels |
+| `--etch-cell-padding` | Cell padding |
+| `--etch-table-gutter` | Left and right table indent |
+| `--etch-<hue>-<1 to 3>` | Cell colors, e.g. `--etch-green-1` |
 
-Classes, pour le reste. Elles ont une spécificité faible et se surchargent sans `!important` :
+Classes, for the rest. They have low specificity and can be overridden without `!important`:
 
 ```css
 .etch .etch-h1 { font-size: 2.25rem; }
@@ -537,52 +540,52 @@ Classes, pour le reste. Elles ont une spécificité faible et se surchargent san
 .etch-toolbar { background: var(--color-surface); }
 ```
 
-Classes disponibles : `etch-toolbar`, `etch-toolbar__button`, `etch-syntax`, `etch-h1` à `etch-h6`, `etch-strong`, `etch-em`, `etch-strike`, `etch-code`, `etch-codeblock`, `etch-link`, `etch-tag`, `etch-quote`, `etch-task`, `etch-bullet`, `etch-hr`, `etch-image`, `etch-table`, `etch-menu`. La coloration du code utilise les classes `tok-*` (`tok-keyword`, `tok-string`...).
+Available classes: `etch-toolbar`, `etch-toolbar__button`, `etch-syntax`, `etch-h1` to `etch-h6`, `etch-strong`, `etch-em`, `etch-strike`, `etch-code`, `etch-codeblock`, `etch-link`, `etch-tag`, `etch-quote`, `etch-task`, `etch-bullet`, `etch-hr`, `etch-image`, `etch-table`, `etch-menu`. Code highlighting uses the `tok-*` classes (`tok-keyword`, `tok-string`...).
 
-Pour écrire tous les styles vous-même, n'importez pas `style.scss` : l'éditeur reste fonctionnel sans aucune feuille de style.
+To write all the styles yourself, do not import `style.scss`: the editor stays functional without any stylesheet.
 
-## Pour l'utilisateur final
+## For end users
 
-Cette partie peut être reprise telle quelle dans une aide en ligne. L'utilisateur n'a pas besoin de connaître le Markdown : la barre d'outils couvre tout. La syntaxe ci-dessous sert à ceux qui préfèrent taper.
+This part can be reused as is in online help. Users do not need to know Markdown: the toolbar covers everything. The syntax below is for those who prefer typing.
 
-### Syntaxe
+### Syntax
 
-| Pour obtenir | Taper | Ou |
+| To get | Type | Or |
 | --- | --- | --- |
-| Titre (niveaux 1 à 6) | `# Titre`, `## Sous-titre` | Bouton Titre, plusieurs clics pour changer de niveau |
-| Gras | `**texte**` | Ctrl+B |
-| Italique | `*texte*` | Ctrl+I |
-| Barré | `~~texte~~` | Bouton Barré |
-| Code dans le texte | `` `code` `` | Bouton Code sur un mot |
-| Bloc de code coloré | ```` ```php ```` sur une ligne, le code, puis ```` ``` ```` | Bouton Code sur plusieurs lignes |
-| Lien | `[texte](https://...)` | Bouton Lien |
-| Image | `![description](adresse)` | Bouton Image, coller, glisser |
-| Liste à puces | `- élément` | Bouton Liste à puces |
-| Liste numérotée | `1. élément` | Bouton Liste numérotée |
-| Case à cocher | `- [ ] à faire`, `- [x] fait` | Bouton Liste de tâches |
-| Citation | `> texte` | Bouton Citation |
-| Séparateur | `---` seul sur sa ligne |  |
-| Retour à la ligne sans nouveau paragraphe | Une barre oblique inverse `\` ou deux espaces en fin de ligne |  |
-| Tag | `#mot` | Autocomplétion après `#` |
+| Heading (levels 1 to 6) | `# Heading`, `## Subheading` | Heading button, click again to change the level |
+| Bold | `**text**` | Ctrl+B |
+| Italic | `*text*` | Ctrl+I |
+| Strikethrough | `~~text~~` | Strikethrough button |
+| Inline code | `` `code` `` | Code button on a word |
+| Highlighted code block | ```` ```php ```` on a line, the code, then ```` ``` ```` | Code button on several lines |
+| Link | `[text](https://...)` | Link button |
+| Image | `![description](address)` | Image button, paste, drag and drop |
+| Bulleted list | `- item` | Bulleted list button |
+| Numbered list | `1. item` | Numbered list button |
+| Checkbox | `- [ ] to do`, `- [x] done` | Task list button |
+| Quote | `> text` | Quote button |
+| Horizontal rule | `---` alone on its line |  |
+| Line break without a new paragraph | A backslash `\` or two spaces at the end of the line |  |
+| Tag | `#word` | Autocompletion after `#` |
 
-La syntaxe disparaît quand le curseur quitte la ligne ou l'élément, et réapparaît quand on y revient pour la modifier. Le bouton Afficher le Markdown montre tout le texte brut.
+The syntax disappears when the cursor leaves the line or element, and shows again when you come back to edit it. The Show Markdown button displays the whole raw text.
 
-### Raccourcis et gestes
+### Shortcuts and gestures
 
-| Action | Geste |
+| Action | Gesture |
 | --- | --- |
-| Annuler, rétablir | Ctrl+Z, Ctrl+Y (Cmd sur Mac) |
-| Continuer une liste ou une citation | Entrée en fin de ligne ; Entrée sur une ligne vide pour en sortir |
-| Ouvrir un lien | Ctrl + clic (Cmd + clic sur Mac) |
-| Cocher une case | Clic sur la case |
-| Afficher toutes les suggestions de tags | Ctrl + Espace après `#` |
+| Undo, redo | Ctrl+Z, Ctrl+Y (Cmd on Mac) |
+| Continue a list or quote | Enter at the end of the line; Enter on an empty line to exit |
+| Open a link | Ctrl + click (Cmd + click on Mac) |
+| Check a box | Click the box |
+| Show all tag suggestions | Ctrl + Space after `#` |
 
-### Tableaux
+### Tables
 
-- **Créer** : bouton Tableau, qui insère un tableau de 3 × 3.
-- **Saisir** : cliquer dans une cellule. Tab passe à la suivante, Maj+Tab à la précédente, Entrée valide, Échap annule. Le gras, l'italique et les liens s'écrivent en Markdown dans la cellule.
-- **Menu de la cellule** : bouton « ... » à droite de la cellule, ou clic droit. Il propose la couleur de fond (21 couleurs), l'insertion d'une ligne ou d'une colonne, la fusion avec la cellule de droite ou du dessous, la séparation, la suppression d'une ligne ou d'une colonne, la ligne d'en-tête et les largeurs automatiques.
-- **Largeur des colonnes** : glisser la bordure droite d'une cellule de la première ligne.
-- **Supprimer le tableau** : icône corbeille en haut à droite au survol, ou dernier choix du menu. Ctrl+Z le rétablit.
+- **Create**: Table button, which inserts a 3 × 3 table.
+- **Type**: click in a cell. Tab moves to the next one, Shift+Tab to the previous one, Enter confirms, Escape cancels. Bold, italic and links are written in Markdown inside the cell.
+- **Cell menu**: "..." button on the right of the cell, or right click. It offers the background color (21 colors), inserting a row or column, merging with the cell on the right or below, splitting, removing a row or column, the header row and automatic widths.
+- **Column width**: drag the right border of a cell in the first row.
+- **Remove the table**: trash icon at the top right on hover, or the last option of the menu. Ctrl+Z restores it.
 
-Taper juste avant ou juste après un tableau place le texte sur sa propre ligne : le tableau ne peut pas être abîmé par erreur.
+Typing just before or just after a table puts the text on its own line: the table cannot be damaged by mistake.

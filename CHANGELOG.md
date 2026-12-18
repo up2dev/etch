@@ -1,9 +1,13 @@
 # Changelog
 
+## 0.1.2
+
+README and user guide translated into English.
+
 ## 0.1.1
 
-Description et mots-clés du package revus pour la recherche npm.
+Package description and keywords revised for npm search.
 
 ## 0.1.0
 
-Première version : éditeur live preview, barre d'outils, tableaux (couleurs, fusions, largeurs), tags, import et export `.md`, rendu HTML sécurisé.
+First release: live preview editor, toolbar, tables (colors, merged cells, widths), tags, `.md` import and export, sanitized HTML rendering.

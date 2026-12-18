@@ -1,19 +1,19 @@
 # Etch
 
-Éditeur Markdown pour Vue 3, en mode live preview : la syntaxe est masquée et rendue, puis réaffichée là où se trouve le curseur. Basé sur CodeMirror 6.
+Markdown editor for Vue 3 with live preview: the syntax is hidden and rendered, then shown again where the cursor is. Built on CodeMirror 6.
 
-Ce README résume l'API. Le [guide d'utilisation](GUIDE.md) détaille chaque cas avec des exemples de code : intégration dans un composant de champ, images, tags, affichage hors éditeur, pilotage par le code, personnalisation et aide pour l'utilisateur final.
+This README summarizes the API. The [user guide](GUIDE.md) covers each use case with code examples: wrapping in a form field component, images, tags, display outside the editor, controlling the editor from code, customization and help for end users.
 
-## Fonctionnalités
+## Features
 
-- Markdown complet (CommonMark + GFM) : titres, gras, italique, barré, code, liens, images, citations, listes, cases à cocher, séparateurs, retours à la ligne forcés.
-- Liens ouverts dans un nouvel onglet par Ctrl + clic (Cmd + clic sur Mac), ou simple clic en lecture seule ; seuls http, https, mailto, tel et les chemins relatifs sont ouverts.
-- Tags façon Obsidian (`#reunion`, `#projet/etch`) : rendus en étiquettes, autocomplétion après `#`, Ctrl + clic transmis à l'application.
-- Blocs de code avec coloration syntaxique, langages chargés à la demande.
-- Tableaux éditables cellule par cellule, colonnes redimensionnables (bordure droite des en-têtes), menu de cellule (bouton affiché sur la cellule active, ou clic droit) : couleur de fond, insertion et suppression de lignes et colonnes, fusion et séparation de cellules, largeurs automatiques, ligne d'en-tête activable. Un bouton au survol supprime le tableau (annulable avec Ctrl+Z).
-- Mode source (Markdown brut), lecture seule, annuler / rétablir.
-- Import et export de fichiers `.md`, upload d'images par collage, glisser-déposer ou méthode exposée.
-- Rendu HTML nettoyé pour l'affichage hors éditeur.
+- Full Markdown (CommonMark + GFM): headings, bold, italic, strikethrough, code, links, images, quotes, lists, checkboxes, horizontal rules, hard line breaks.
+- Links open in a new tab with Ctrl + click (Cmd + click on Mac), or a single click in read-only mode; only http, https, mailto, tel and relative paths are opened.
+- Obsidian-style tags (`#meeting`, `#project/etch`): rendered as labels, autocompletion after `#`, Ctrl + click forwarded to the application.
+- Code blocks with syntax highlighting, languages loaded on demand.
+- Tables edited cell by cell, resizable columns (right border of the first row), cell menu (button on the active cell, or right click): background color, insert and remove rows and columns, merge and split cells, automatic widths, optional header row. A button on hover removes the table (Ctrl+Z restores it).
+- Source mode (raw Markdown), read-only mode, undo / redo.
+- Import and export of `.md` files, image upload by paste, drag and drop or exposed method.
+- Sanitized HTML rendering for display outside the editor.
 
 ## Installation
 
@@ -21,9 +21,9 @@ Ce README résume l'API. Le [guide d'utilisation](GUIDE.md) détaille chaque cas
 npm install @up2dev/etch
 ```
 
-Le package est distribué en sources (composants `.vue`, styles `.scss`) : le projet doit les compiler, par exemple avec Vite, `@vitejs/plugin-vue` et `sass`. Vue 3.5 ou plus est requis.
+The package ships as source (`.vue` components, `.scss` styles): the project must compile them, for example with Vite, `@vitejs/plugin-vue` and `sass`. Vue 3.5 or later is required.
 
-## Utilisation
+## Usage
 
 ```vue
 <script setup>
@@ -31,79 +31,79 @@ import { ref } from "vue"
 import { Etch } from "@up2dev/etch"
 import "@up2dev/etch/style.scss"
 
-const content = ref("# Titre")
+const content = ref("# Title")
 </script>
 
 <template>
-  <Etch v-model="content" />
+  <Etch v-model="content" locale="en" />
 </template>
 ```
 
-La barre d'outils est intégrée : titres, gras, italique, barré, code, lien, citation, listes, cases à cocher, tableau, image (si `upload-image` est fourni), annuler / rétablir, vue source, import et export `.md`. Le bouton du format présent sous le curseur est mis en évidence (`aria-pressed`).
+The toolbar is built in: headings, bold, italic, strikethrough, code, link, quote, lists, checkboxes, table, image (when `upload-image` is set), undo / redo, source view, `.md` import and export. The button of the format under the cursor is highlighted (`aria-pressed`).
 
 ### Props
 
-| Prop | Type | Défaut | Description |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `v-model` | `String` | `""` | Contenu Markdown |
-| `v-model:source` | `Boolean` | `false` | Affiche le Markdown brut, sans rendu (facultatif) |
-| `readonly` | `Boolean` | `false` | Lecture seule, sans barre d'outils |
-| `toolbar` | `Boolean` | `true` | Affiche la barre d'outils |
-| `filename` | `String` | `"document"` | Nom du fichier exporté |
-| `placeholder` | `String` | selon la locale | Texte affiché quand l'éditeur est vide |
-| `upload-image` | `Function` | `null` | `(file) => Promise<string>` : envoie l'image et retourne son URL |
-| `locale` | `String` | `"fr"` | `fr` ou `en` |
-| `tags` | `Array` | `[]` | Tags proposés à l'autocomplétion, en plus de ceux du document |
-| `@tag-click` | `(tag) => void` | | Ctrl + clic sur un tag (simple clic en lecture seule) ; sans gestionnaire, rien ne se passe |
-| `messages` | `Object` | `{}` | Surcharge des textes, ex. `{ toolbar: { bold: "Gras" } }` (voir `src/messages.js`) |
+| `v-model` | `String` | `""` | Markdown content |
+| `v-model:source` | `Boolean` | `false` | Shows the raw Markdown, without rendering (optional) |
+| `readonly` | `Boolean` | `false` | Read-only, without toolbar |
+| `toolbar` | `Boolean` | `true` | Shows the toolbar |
+| `filename` | `String` | `"document"` | Name of the exported file |
+| `placeholder` | `String` | depends on locale | Text shown when the editor is empty |
+| `upload-image` | `Function` | `null` | `(file) => Promise<string>`: uploads the image and returns its URL |
+| `locale` | `String` | `"fr"` | `fr` or `en` |
+| `tags` | `Array` | `[]` | Tags offered by autocompletion, in addition to those in the document |
+| `@tag-click` | `(tag) => void` | | Ctrl + click on a tag (single click in read-only mode); without a handler, nothing happens |
+| `messages` | `Object` | `{}` | Text overrides, e.g. `{ toolbar: { bold: "Strong" } }` (see `src/messages.js`) |
 
-### Méthodes exposées (ref)
+### Exposed methods (ref)
 
-Pour piloter l'éditeur depuis l'extérieur, par exemple avec `toolbar` à `false` :
+To control the editor from outside, for example with `toolbar` set to `false`:
 
-| Méthode | Description |
+| Method | Description |
 | --- | --- |
-| `run(name)` | Commande : `heading`, `bold`, `italic`, `strike`, `code`, `link`, `quote`, `bulletList`, `orderedList`, `taskList`, `table`, `codeBlock`, `horizontalRule` |
-| `undo()`, `redo()` | Historique ; état dans `canUndo`, `canRedo` |
-| `active` | Formats sous le curseur, ex. `{ bold: true, heading: true }` |
-| `upload(files)` | Envoie des images via `upload-image` et les insère au curseur |
-| `getTags()` | Tags du document, sans doublon, ex. pour les enregistrer avec la note |
-| `focus()` | Donne le focus à l'éditeur |
-| `view` | Instance CodeMirror (`EditorView`) |
+| `run(name)` | Command: `heading`, `bold`, `italic`, `strike`, `code`, `link`, `quote`, `bulletList`, `orderedList`, `taskList`, `table`, `codeBlock`, `horizontalRule` |
+| `undo()`, `redo()` | History; state in `canUndo`, `canRedo` |
+| `active` | Formats under the cursor, e.g. `{ bold: true, heading: true }` |
+| `upload(files)` | Uploads images through `upload-image` and inserts them at the cursor |
+| `getTags()` | Tags of the document, without duplicates, e.g. to save them with the note |
+| `focus()` | Focuses the editor |
+| `view` | CodeMirror instance (`EditorView`) |
 
-Raccourcis : `Ctrl+B`, `Ctrl+I`, `Ctrl+Z`, `Ctrl+Y`, et `Entrée` qui prolonge listes et citations.
+Shortcuts: `Ctrl+B`, `Ctrl+I`, `Ctrl+Z`, `Ctrl+Y`, and `Enter`, which continues lists and quotes.
 
 ### Helpers
 
 ```js
 import { renderMarkdown, downloadMarkdown, readMarkdownFile } from "@up2dev/etch"
 
-renderMarkdown(markdown)            // HTML nettoyé (DOMPurify), à utiliser avec v-html
-downloadMarkdown(markdown, "notes") // télécharge notes.md
-await readMarkdownFile(file)        // contenu d'un fichier .md
+renderMarkdown(markdown)            // sanitized HTML (DOMPurify), for use with v-html
+downloadMarkdown(markdown, "notes") // downloads notes.md
+await readMarkdownFile(file)        // content of a .md file
 ```
 
-Pour l'affichage, placer le HTML dans un conteneur `.etch-content` afin d'appliquer les couleurs de cellules.
+For display, place the HTML in an `.etch-content` container to apply the cell colors.
 
-## Tableaux colorés
+## Colored tables
 
-Le Markdown ne gère ni les couleurs, ni les fusions, ni les largeurs de colonnes, et impose une ligne d'en-tête. Un tableau simple reste au format GFM ; dès qu'une cellule est colorée ou fusionnée, qu'une colonne est redimensionnée ou que l'en-tête est retiré, le tableau est enregistré en HTML, lisible par tout moteur Markdown :
+Markdown supports neither colors, merged cells nor column widths, and requires a header row. A simple table stays in GFM format; as soon as a cell is colored or merged, a column is resized or the header is removed, the table is saved as HTML, readable by any Markdown engine:
 
 ```html
 <colgroup><col style="width: 30%"><col style="width: 70%"></colgroup>
 <td data-color="blue-2" colspan="2">...</td>
 ```
 
-Le menu contextuel est attaché au `body` : ses couleurs se règlent avec `--etch-menu-bg` et `--etch-menu-color`.
+The cell menu is attached to `body`: its colors are set with `--etch-menu-bg` and `--etch-menu-color`.
 
-Palette : `gray`, `blue`, `cyan`, `green`, `yellow`, `red`, `purple`, en trois intensités (`-1` à `-3`). Revenir à un tableau simple ramène le tableau au format GFM.
+Palette: `gray`, `blue`, `cyan`, `green`, `yellow`, `red`, `purple`, in three intensities (`-1` to `-3`). Turning a table back into a simple one restores the GFM format.
 
 ## Styles
 
-Les styles ne sont pas injectés automatiquement. Trois niveaux de surcharge :
+Styles are not injected automatically. Three levels of customization:
 
 ```scss
-// 1. Variables SCSS
+// 1. SCSS variables
 @use "@up2dev/etch/style.scss" with (
   $font-mono: "Fira Code", monospace,
   $colors: ("brand": (#e0f2fe, #7dd3fc, #0284c7))
@@ -111,19 +111,19 @@ Les styles ne sont pas injectés automatiquement. Trois niveaux de surcharge :
 ```
 
 ```css
-/* 2. Variables CSS */
+/* 2. CSS variables */
 .etch {
   --etch-blue-2: #a5b4fc;
   --etch-border: #ccc;
   --etch-cell-padding: 2px 6px;
-  --etch-active-color: #2563eb; /* bouton actif de la barre d'outils */
+  --etch-active-color: #2563eb; /* active toolbar button */
 }
 
-/* 3. Classes (spécificité faible) */
+/* 3. Classes (low specificity) */
 .etch .etch-h1 { font-size: 2.5rem; }
 ```
 
-Classes disponibles : `etch-toolbar`, `etch-toolbar__button`, `etch-syntax` (marqueurs Markdown affichés sous le curseur), `etch-tag`, `etch-h1` à `etch-h6`, `etch-strong`, `etch-em`, `etch-strike`, `etch-code`, `etch-link`, `etch-quote`, `etch-codeblock`, `etch-task`, `etch-bullet`, `etch-hr`, `etch-image`, `etch-table`, `etch-table__cell-menu`, `etch-table__remove`, `etch-table__resize`, `etch-menu`. Coloration du code : classes `tok-*` de `@lezer/highlight`.
+Available classes: `etch-toolbar`, `etch-toolbar__button`, `etch-syntax` (Markdown markers shown under the cursor), `etch-tag`, `etch-h1` to `etch-h6`, `etch-strong`, `etch-em`, `etch-strike`, `etch-code`, `etch-link`, `etch-quote`, `etch-codeblock`, `etch-task`, `etch-bullet`, `etch-hr`, `etch-image`, `etch-table`, `etch-table__cell-menu`, `etch-table__remove`, `etch-table__resize`, `etch-menu`. Code highlighting: `tok-*` classes from `@lezer/highlight`.
 
 ## Tests
 
@@ -132,6 +132,6 @@ npm install
 npm test
 ```
 
-## Licence
+## License
 
-MIT, voir [LICENSE](LICENSE). Icônes : [Lucide](https://lucide.dev), licence ISC.
+MIT, see [LICENSE](LICENSE). Icons: [Lucide](https://lucide.dev), ISC license.
