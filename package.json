@@ -1,15 +1,18 @@
 {
   "name": "@up2dev/etch",
-  "version": "0.1.0",
-  "description": "Éditeur Markdown live preview pour Vue 3, basé sur CodeMirror 6",
+  "version": "0.1.1",
+  "description": "Obsidian-like live preview Markdown editor for Vue 3, built on CodeMirror 6",
   "keywords": [
     "vue",
     "vue3",
+    "vue-component",
     "markdown",
+    "markdown-editor",
     "editor",
     "wysiwyg",
     "live-preview",
-    "codemirror"
+    "codemirror",
+    "obsidian"
   ],
   "license": "MIT",
   "author": "up2dev",
