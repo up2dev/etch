@@ -1,0 +1,25 @@
+// @vitest-environment node
+import { describe, expect, it } from "vitest"
+import { compile, compileString } from "sass"
+import { fileURLToPath } from "node:url"
+
+const path = fileURLToPath(new URL("../src/styles/etch.scss", import.meta.url))
+
+describe("styles", () => {
+  it("compile sans avertissement et génère les 21 couleurs", () => {
+    const warnings = []
+    const { css } = compile(path, { logger: { warn: (message) => warnings.push(message) } })
+    expect(warnings).toEqual([])
+    expect(css.match(/\.etch \[data-color=/g)).toHaveLength(21)
+    expect(css).toContain("--etch-cyan-2: #67e8f9")
+    expect(css).toContain("caret-color: var(--etch-caret, currentColor)")
+  })
+
+  it("accepte une palette surchargée", () => {
+    const { css } = compileString(`@use "etch" with ($colors: ("brand": (#111111, #222222, #333333)));`, {
+      loadPaths: [fileURLToPath(new URL("../src/styles", import.meta.url))],
+    })
+    expect(css).toContain("--etch-brand-3: #333333")
+    expect(css).not.toContain("blue")
+  })
+})

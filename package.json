@@ -1,0 +1,62 @@
+{
+  "name": "@up2dev/etch",
+  "version": "0.1.0",
+  "description": "Éditeur Markdown live preview pour Vue 3, basé sur CodeMirror 6",
+  "keywords": [
+    "vue",
+    "vue3",
+    "markdown",
+    "editor",
+    "wysiwyg",
+    "live-preview",
+    "codemirror"
+  ],
+  "license": "MIT",
+  "author": "up2dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/up2dev/etch.git"
+  },
+  "homepage": "https://github.com/up2dev/etch#readme",
+  "bugs": {
+    "url": "https://github.com/up2dev/etch/issues"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./style.scss": "./src/styles/etch.scss",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "GUIDE.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/language-data": "^6.5.2",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "@lezer/highlight": "^1.2.5",
+    "dompurify": "^3.5.1",
+    "marked": "^18.4.2"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vue/test-utils": "^2.6.0",
+    "jsdom": "^31.3.0",
+    "sass": "^1.109.0",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.47"
+  }
+}

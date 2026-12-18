@@ -1,0 +1,292 @@
+@use "sass:list";
+
+// Styles de base d'Etch.
+// Surcharge : variables SCSS (@use "@up2dev/etch/style.scss" with (...)),
+// variables CSS (--etch-*), ou sélecteurs de classe (spécificité volontairement faible).
+
+$font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !default;
+$border: currentColor !default;
+$radius: 4px !default;
+
+// Palette des cellules : teinte => [clair, moyen, fort]
+$colors: (
+  "gray": (#f3f4f6, #d1d5db, #9ca3af),
+  "blue": (#dbeafe, #93c5fd, #3b82f6),
+  "cyan": (#cffafe, #67e8f9, #06b6d4),
+  "green": (#dcfce7, #86efac, #22c55e),
+  "yellow": (#fef9c3, #fde047, #eab308),
+  "red": (#fee2e2, #fca5a5, #ef4444),
+  "purple": (#ede9fe, #c4b5fd, #8b5cf6),
+) !default;
+
+.etch,
+.etch-content {
+  --etch-font-mono: #{$font-mono};
+  --etch-border: #{$border};
+  --etch-radius: #{$radius};
+
+  @each $hue, $levels in $colors {
+    @for $i from 1 through 3 {
+      --etch-#{$hue}-#{$i}: #{list.nth($levels, $i)};
+    }
+  }
+}
+
+// Couleurs de cellules, dans l'éditeur comme à l'affichage (renderMarkdown)
+@each $hue, $levels in $colors {
+  @for $i from 1 through 3 {
+    .etch [data-color="#{$hue}-#{$i}"],
+    .etch-content [data-color="#{$hue}-#{$i}"] {
+      background-color: var(--etch-#{$hue}-#{$i});
+      color: #1f2937;
+    }
+  }
+}
+
+// Barre d'outils
+.etch-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-bottom: 1px solid var(--etch-toolbar-border, color-mix(in srgb, currentColor 15%, transparent));
+}
+
+.etch-toolbar__button {
+  display: inline-flex;
+  padding: 5px;
+  border: 0;
+  border-radius: var(--etch-radius);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover:not(:disabled),
+  &[aria-pressed="true"] {
+    background: var(--etch-active-bg, color-mix(in srgb, currentColor 12%, transparent));
+    color: var(--etch-active-color, inherit);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+.etch-toolbar__separator {
+  width: 1px;
+  height: 1.25em;
+  margin: 0 4px;
+  background: currentColor;
+  opacity: 0.2;
+}
+
+.etch {
+  .cm-editor.cm-focused {
+    outline: none;
+  }
+
+  // CodeMirror impose une police monospace par défaut
+  .cm-editor .cm-scroller {
+    font-family: inherit;
+    line-height: inherit;
+  }
+
+  // CodeMirror force un curseur noir : on suit la couleur du texte (thème sombre)
+  .cm-editor .cm-content {
+    caret-color: var(--etch-caret, currentColor);
+  }
+
+  .etch-h1 { font-size: 2em; font-weight: 700; }
+  .etch-h2 { font-size: 1.5em; font-weight: 700; }
+  .etch-h3 { font-size: 1.25em; font-weight: 700; }
+  .etch-h4, .etch-h5, .etch-h6 { font-weight: 700; }
+
+  .etch-syntax { opacity: 0.5; }
+  .etch-strong { font-weight: 700; }
+  .etch-em { font-style: italic; }
+  .etch-strike { text-decoration: line-through; }
+  .etch-link { text-decoration: underline; }
+
+  .etch-tag {
+    padding: 0 0.35em;
+    border-radius: 1em;
+    background: var(--etch-tag-bg, color-mix(in srgb, currentColor 12%, transparent));
+    color: var(--etch-tag-color, inherit);
+  }
+
+  // Autocomplétion des tags, aux couleurs du menu
+  .cm-editor .cm-tooltip {
+    background: var(--etch-menu-bg, Canvas);
+    color: var(--etch-menu-color, CanvasText);
+    border: 1px solid var(--etch-border);
+    border-radius: var(--etch-radius);
+  }
+
+  .cm-editor .cm-tooltip.cm-tooltip-autocomplete > ul {
+    font-family: inherit;
+  }
+
+  .cm-editor .cm-tooltip-autocomplete > ul > li[aria-selected] {
+    background: var(--etch-active-bg, color-mix(in srgb, currentColor 15%, transparent));
+    color: inherit;
+  }
+
+  .etch-code,
+  .etch-codeblock {
+    font-family: var(--etch-font-mono);
+    background: var(--etch-code-bg, color-mix(in srgb, currentColor 8%, transparent));
+  }
+
+  .etch-code {
+    padding: 0 0.2em;
+    border-radius: var(--etch-radius);
+  }
+
+  // Délimiteurs ``` atténués
+  .etch-codeblock-fence {
+    opacity: 0.5;
+  }
+
+  .etch-quote {
+    border-left: 3px solid var(--etch-border);
+    padding-left: 1em;
+  }
+
+  .etch-image {
+    max-width: 100%;
+  }
+
+  // Pleine largeur, avec le même retrait que les lignes de texte
+  .etch-table {
+    position: relative;
+    overflow-x: auto;
+    padding: 0.75em var(--etch-table-gutter, 6px) 0.5em;
+
+    table {
+      width: 100%;
+    }
+
+    // Cellules portant les poignées de redimensionnement
+    tr:first-child > * {
+      position: relative;
+    }
+  }
+
+  // Contrôles affichés au survol ou pendant l'édition du tableau
+  .etch-table__remove,
+  .etch-table__cell-menu {
+    position: absolute;
+    z-index: 2;
+    display: inline-flex;
+    padding: 2px;
+    background: var(--etch-menu-bg, Canvas);
+    color: var(--etch-menu-color, CanvasText);
+    border: 1px solid var(--etch-border);
+    border-radius: var(--etch-radius);
+    cursor: pointer;
+    opacity: 0;
+  }
+
+  .etch-table__remove {
+    top: 0.75em;
+    right: var(--etch-table-gutter, 6px);
+    transform: translateY(-50%);
+  }
+
+  .etch-table__cell-menu {
+    transform: translate(-115%, -50%);
+  }
+
+  .etch-table:hover,
+  .etch-table:focus-within {
+    .etch-table__remove,
+    .etch-table__cell-menu {
+      opacity: 1;
+    }
+  }
+
+  .etch-table__resize {
+    position: absolute;
+    top: 0;
+    right: -4px;
+    z-index: 1;
+    width: 7px;
+    height: 100%;
+    cursor: col-resize;
+
+    &:hover {
+      background: var(--etch-border);
+      opacity: 0.4;
+    }
+  }
+}
+
+.etch-table,
+.etch-content {
+  table {
+    border-collapse: collapse;
+  }
+
+  th, td {
+    border: 1px solid var(--etch-border);
+    padding: var(--etch-cell-padding, 0.25em 0.5em);
+    min-width: 3em;
+  }
+}
+
+.etch-menu {
+  position: fixed;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 14em;
+  padding: 0.25em;
+  background: var(--etch-menu-bg, Canvas);
+  color: var(--etch-menu-color, CanvasText);
+  border: 1px solid var(--etch-border);
+  border-radius: var(--etch-radius);
+}
+
+.etch-menu__palette {
+  display: grid;
+  grid-template-columns: repeat(7, 1.5em);
+  gap: 0.25em;
+  padding: 0.25em;
+}
+
+.etch-menu__swatch {
+  width: 1.5em;
+  height: 1.5em;
+  border: 1px solid var(--etch-border);
+  border-radius: var(--etch-radius);
+  background: transparent;
+  cursor: pointer;
+}
+
+.etch-menu__item {
+  padding: 0.25em 0.5em;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+// Coloration syntaxique des blocs de code (classes tok-* de @lezer/highlight),
+// teintes moyennes lisibles en thème clair comme sombre
+.etch .etch-codeblock {
+  .tok-keyword, .tok-operator { color: #a855f7; }
+  .tok-string, .tok-string2 { color: #16a34a; }
+  .tok-number, .tok-bool, .tok-atom { color: #d97706; }
+  .tok-comment, .tok-meta { color: #9ca3af; }
+  .tok-comment { font-style: italic; }
+  .tok-typeName, .tok-className, .tok-tagName { color: #0891b2; }
+  .tok-variableName, .tok-variableName2, .tok-propertyName, .tok-attributeName { color: #3b82f6; }
+}
