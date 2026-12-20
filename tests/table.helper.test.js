@@ -51,7 +51,7 @@ describe("couleurs et HTML", () => {
     expect(needsHtml(table)).toBe(true)
     const html = serializeTable(table)
     expect(html).toContain(
-      '<td data-color="blue-2" style="background-color: var(--etch-blue-2, #93c5fd); color: #1f2937; text-align: left">1</td>',
+      '<td data-color="blue-2" style="background-color: var(--etch-blue-2, #93c5fd); color: var(--etch-cell-color, #1f2937); text-align: left">1</td>',
     )
     expect(html.startsWith("<table>")).toBe(true)
   })

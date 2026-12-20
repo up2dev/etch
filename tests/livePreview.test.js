@@ -143,3 +143,15 @@ describe("blocs", () => {
     expect(decorations(doc, doc.length)).toEqual([])
   })
 })
+
+describe("tâche faite", () => {
+  it("barre le texte d'une tâche cochée, pas celui d'une tâche à faire", () => {
+    const doc = "- [x] Fait\n- [ ] À faire\n\nfin"
+    const state = createState(doc, { cursor: doc.length })
+    const done = []
+    buildDecorations(state).between(0, doc.length, (from, to, deco) => {
+      if (deco.spec.class === "etch-task-done") done.push(state.sliceDoc(from, to))
+    })
+    expect(done).toEqual(["Fait"])
+  })
+})

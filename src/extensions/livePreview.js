@@ -1,6 +1,7 @@
 import { Decoration, EditorView, ViewPlugin, WidgetType } from "@codemirror/view"
 import { syntaxTree } from "@codemirror/language"
-import { isOpenClick, openLink } from "../helpers/link.helper.js"
+import { isOpenClick, openLink, opensOnClick } from "../helpers/link.helper.js"
+import { findFootnote, footnoteLabel, isFootnoteDefinition } from "../helpers/footnote.helper.js"
 
 const hidden = Decoration.replace({})
 // Syntaxe affichée sous le curseur : atténuée, sans le style du contenu
@@ -108,11 +109,26 @@ function isHtmlTable(state, node) {
  * sauf sur la ligne (blocs) ou l'élément (inline) où se trouve le curseur.
  */
 export function buildDecorations(state, ranges = [{ from: 0, to: state.doc.length }], messages = {}) {
+  // Infobulles « Ctrl + clic » inutiles quand un simple clic suffit
+  const direct = opensOnClick(state)
+  const linkHint = direct ? null : messages.linkHint
   const decorations = []
   const link = (href) =>
-    Decoration.mark({ class: "etch-link", attributes: { "data-href": href, ...(messages.linkHint && { title: messages.linkHint }) } })
+    Decoration.mark({ class: "etch-link", attributes: { "data-href": href, ...(linkHint && { title: linkHint }) } })
   const add = (from, to, deco) => decorations.push(deco.range(from, to))
   const lineClass = (pos, className) => add(pos, pos, Decoration.line({ class: className }))
+
+  // Note de bas de page : appel [^1] en exposant, définition [^1]: en début de ligne
+  const footnote = (node, label) => {
+    const definition = isFootnoteDefinition(state, node.from, node.to)
+    const active = definition ? lineTouched(state, node.from) : touches(state, node.from, node.to)
+    const hint = direct ? null : definition ? messages.footnoteBackHint : messages.footnoteHint
+    const attributes = { "data-footnote": label, ...(hint && { title: hint }) }
+    const deco = active ? syntax : hidden
+    add(node.from, node.from + 2, deco)
+    add(node.from + 2, node.to - 1, Decoration.mark({ class: definition ? "etch-footnote-label" : "etch-footnote-ref", attributes }))
+    add(node.to - 1, node.to, deco)
+  }
 
   for (const { from, to } of ranges) {
     syntaxTree(state).iterate({
@@ -152,6 +168,11 @@ export function buildDecorations(state, ranges = [{ from: 0, to: state.doc.lengt
         }
 
         if (name === "Link") {
+          const label = footnoteLabel(state, node.from, node.to)
+          if (label) {
+            footnote(node, label)
+            return false
+          }
           const marks = node.node.getChildren("LinkMark")
           const url = node.node.getChild("URL")
           if (marks.length >= 2) {
@@ -222,6 +243,11 @@ export function buildDecorations(state, ranges = [{ from: 0, to: state.doc.lengt
             const checked = /x/i.test(state.sliceDoc(node.from, node.to))
             add(node.from, node.to, Decoration.replace({ widget: new CheckboxWidget(checked) }))
           }
+          // Tâche faite : texte barré et atténué
+          const end = state.doc.lineAt(node.from).to
+          if (/x/i.test(state.sliceDoc(node.from, node.to)) && end > node.to + 1) {
+            add(node.to + 1, end, Decoration.mark({ class: "etch-task-done" }))
+          }
           return
         }
 
@@ -252,7 +278,10 @@ export function buildDecorations(state, ranges = [{ from: 0, to: state.doc.lengt
   return Decoration.set(decorations, true)
 }
 
-/** Live preview et ouverture des liens (Ctrl/Cmd + clic, ou clic en lecture seule). */
+/**
+ * Live preview, ouverture des liens et navigation entre appel et définition des notes
+ * (Ctrl/Cmd + clic, ou clic en lecture seule).
+ */
 export function livePreview(messages = {}) {
   const plugin = ViewPlugin.fromClass(
     class {
@@ -265,7 +294,8 @@ export function livePreview(messages = {}) {
           update.docChanged ||
           update.selectionSet ||
           update.viewportChanged ||
-          syntaxTree(update.startState) !== syntaxTree(update.state)
+          syntaxTree(update.startState) !== syntaxTree(update.state) ||
+          opensOnClick(update.startState) !== opensOnClick(update.state)
         ) {
           this.decorations = buildDecorations(update.state, update.view.visibleRanges, messages)
         }
@@ -276,8 +306,18 @@ export function livePreview(messages = {}) {
 
   const links = EditorView.domEventHandlers({
     mousedown: (event, view) => {
+      const note = event.target.closest?.("[data-footnote]")
+      if (note && isOpenClick(event, view.state)) {
+        event.preventDefault()
+        const back = note.classList.contains("etch-footnote-label")
+        const pos = findFootnote(view.state, note.dataset.footnote, back)
+        if (pos !== null) view.dispatch({ selection: { anchor: pos }, scrollIntoView: true })
+        view.focus()
+        return true
+      }
+
       const el = event.target.closest?.(".etch-link[data-href]")
-      if (!el || !isOpenClick(event, view.state.readOnly)) return false
+      if (!el || !isOpenClick(event, view.state)) return false
       event.preventDefault()
       openLink(el.dataset.href)
       return true

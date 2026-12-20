@@ -11,6 +11,7 @@ import { tables } from "../extensions/table.js"
 import { tagCompletion, tagPreview } from "../extensions/tags.js"
 import { extractTags } from "../helpers/tag.helper.js"
 import { activeFormats, commands, insertImage, toggleBold, toggleItalic } from "../helpers/commands.helper.js"
+import { directOpen } from "../helpers/link.helper.js"
 import { resolveMessages } from "../messages.js"
 
 /**
@@ -32,7 +33,11 @@ export function useEtch(target, { model, source, props }) {
   const preview = new Compartment()
   const texts = () => resolveMessages(props.locale, props.messages)
 
-  const editableExtensions = (readonly) => [EditorState.readOnly.of(readonly), EditorView.editable.of(!readonly)]
+  const editableExtensions = () => [
+    EditorState.readOnly.of(props.readonly),
+    EditorView.editable.of(!props.readonly),
+    directOpen.of(props.clickOpensLinks),
+  ]
   const previewExtensions = (raw) =>
     raw
       ? []
@@ -70,7 +75,7 @@ export function useEtch(target, { model, source, props }) {
         syntaxHighlighting(classHighlighter),
         EditorView.lineWrapping,
         placeholderExtension(props.placeholder ?? texts().placeholder),
-        editable.of(editableExtensions(props.readonly)),
+        editable.of(editableExtensions()),
         preview.of(previewExtensions(source.value)),
         EditorView.domEventHandlers({
           paste: (event) => {
@@ -122,8 +127,8 @@ export function useEtch(target, { model, source, props }) {
   })
 
   watch(
-    () => props.readonly,
-    (readonly) => view.value?.dispatch({ effects: editable.reconfigure(editableExtensions(readonly)) }),
+    () => [props.readonly, props.clickOpensLinks],
+    () => view.value?.dispatch({ effects: editable.reconfigure(editableExtensions()) }),
   )
 
   watch(source, (value) => view.value?.dispatch({ effects: preview.reconfigure(previewExtensions(value)) }))

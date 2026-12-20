@@ -118,7 +118,7 @@ describe("insertions", () => {
   it("image", () => {
     view = createView("", { cursor: 0 })
     insertImage(view, "https://x.fr/a.png", "a")
-    expect(view.state.doc.toString()).toBe("![a](https://x.fr/a.png)")
+    expect(view.state.doc.toString()).toBe("![a](https://x.fr/a.png)\n")
   })
 })
 
@@ -141,5 +141,15 @@ describe("formats actifs", () => {
     expect(active("1. t", 4)).toEqual(["orderedList"])
     expect(active("- [ ] t", 7)).toEqual(["taskList"])
     expect(active("```\nx\n```", 5)).toEqual(["code"])
+  })
+})
+
+describe("insertion d'image", () => {
+  it("passe à la ligne si le curseur suit du texte, puis place le curseur après l'image", () => {
+    const view = createView("Texte", { cursor: 5 })
+    insertImage(view, "/a.png", "a")
+    expect(view.state.doc.toString()).toBe("Texte\n![a](/a.png)\n")
+    expect(view.state.selection.main.head).toBe(view.state.doc.length)
+    view.destroy()
   })
 })

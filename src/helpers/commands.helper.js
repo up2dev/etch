@@ -212,7 +212,10 @@ export function insertImage(view, url, alt = "") {
   // Crochets du texte échappés, adresse entre <> si elle contient espaces ou parenthèses
   const text = alt.replace(/[[\]\\]/g, "\\$&")
   const href = /[\s()<>]/.test(url) ? `<${url.replace(/[<>]/g, encodeURIComponent)}>` : url
-  const insert = `![${text}](${href})`
+  // Sur sa propre ligne, curseur à la ligne suivante : l'image s'affiche aussitôt
+  const line = view.state.doc.lineAt(pos)
+  const before = pos > line.from ? "\n" : ""
+  const insert = `${before}![${text}](${href})\n`
   view.dispatch({ changes: { from: pos, insert }, selection: { anchor: pos + insert.length }, userEvent: "input" })
   return true
 }

@@ -53,7 +53,7 @@ With no other setting, the user gets:
 - the full toolbar (headings, bold, italic, strikethrough, code, link, quote, lists, checkboxes, table, undo, redo, source view, import, export);
 - live rendering, with the syntax shown again under the cursor;
 - editable tables, with colors, merged cells and resizing;
-- links opened with Ctrl + click, tags with autocompletion, code highlighting.
+- links opened with Ctrl + click, tags with autocompletion, footnotes, code highlighting.
 
 The image button only appears when upload is configured (see Images). `content` is updated on every keystroke; the reverse also works: changing `content` from code replaces the editor text.
 
@@ -176,8 +176,9 @@ The `/api/uploads` address and the response format are examples, to adapt to you
 | `upload-image` | `(file) => Promise<string>` | `null` | Uploads an image and returns its URL; enables the image button |
 | `locale` | `String` | `"fr"` | `fr` or `en` |
 | `messages` | `Object` | `{}` | Text overrides, same structure as `messages.en` |
+| `click-opens-links` | `Boolean` | `false` | Links, tags and footnotes open with a single click instead of Ctrl + click; editing a link then goes through the keyboard |
 | `tags` | `String[]` | `[]` | Tags offered by autocompletion, in addition to those in the note |
-| `@tag-click` | `(tag) => void` |  | Called on Ctrl + click on a tag, or a single click in read-only mode |
+| `@tag-click` | `(tag) => void` |  | Called on Ctrl + click on a tag, or a single click in read-only mode or with `click-opens-links` |
 
 `v-model` emits `update:modelValue` on every change, `v-model:source` emits `update:source` when the user toggles the source view.
 
@@ -191,7 +192,7 @@ Available through a `ref` on the component:
 | `undo()`, `redo()` | `() => boolean` | Undo, redo |
 | `canUndo`, `canRedo` | `boolean` | History available |
 | `active` | `Object` | Formats under the cursor, e.g. `{ bold: true, heading: true }` |
-| `upload(files)` | `(File[]) => Promise<boolean>` | Uploads images through `upload-image` and inserts them at the cursor |
+| `upload(files)` | `(File[]) => Promise<boolean>` | Uploads images through `upload-image` and inserts each one on its own line at the cursor |
 | `getTags()` | `() => string[]` | Tags of the note, without duplicates, sorted |
 | `focus()` | `() => void` | Focuses the editor |
 | `view` | `EditorView` | CodeMirror instance, for needs the API does not cover |
@@ -259,6 +260,7 @@ Common rules:
 
 - Only files whose type starts with `image/` are uploaded; the others are ignored.
 - Several images are uploaded one by one, in order.
+- Each image goes on its own line, and the cursor moves to the next line, so the image is displayed at once: under the cursor, an image shows its Markdown syntax, like any other element.
 - If the clipboard also contains text (copied from Excel or Word), the text is pasted, not the image.
 - Returning `null` or an empty string inserts nothing. An error thrown and not caught reaches the application: handle it in `uploadImage`, as above.
 - The API must check the type and size of the received file itself.
@@ -309,7 +311,7 @@ function filterByTag(tag) {
 }
 ```
 
-The handler is called on Ctrl + click (Cmd + click on Mac), or a single click in read-only mode. Without a handler, clicking a tag does nothing and no tooltip is shown.
+The handler is called on Ctrl + click (Cmd + click on Mac), or a single click in read-only mode or with `click-opens-links`. Without a handler, clicking a tag does nothing and no tooltip is shown.
 
 ### Saving the tags of a note
 
@@ -336,6 +338,24 @@ async function handleSubmit() {
 
 Not tags: `# Title` (space after `#`), `#123` (digits only), `a#b` (attached to a word), and any `#` in code, a link or a URL.
 
+## Footnotes
+
+A footnote has two parts: a reference in the text, `[^1]`, and its definition at the start of a line, `[^1]: The note.`. The label can be a number or a word (`[^source]`).
+
+```md
+Etch is built on CodeMirror 6[^cm].
+
+[^cm]: The same editor engine as Obsidian.
+```
+
+In the editor:
+
+- the reference is shown as a superscript label, and its brackets reappear under the cursor;
+- the definition shows its label in bold, without the brackets when the cursor is elsewhere;
+- Ctrl + click (Cmd + click on Mac, or a single click in read-only mode or with `click-opens-links`) on a reference moves the cursor to its definition, and on a definition back to the first reference.
+
+`renderMarkdown` renders the references as numbered superscript links, and the definitions as a list at the end of the HTML, each with a link back to its reference. Footnotes are not part of CommonMark or GFM: other Markdown readers may show them as plain text.
+
 ## Display, import, export
 
 ### Displaying a note outside the editor
@@ -358,6 +378,8 @@ const html = computed(() => renderMarkdown(props.note.content))
   <div class="etch-content" v-html="html" />
 </template>
 ```
+
+The footnote texts (heading of the list, for screen readers, and back links) follow the language: `renderMarkdown(content, { locale: "en" })`, French by default.
 
 `renderMarkdown` removes scripts, event attributes, `javascript:` links and styles other than color, alignment and width: its output can safely go into `v-html`. Never put Markdown converted by other means into `v-html` without sanitizing it.
 
@@ -484,6 +506,7 @@ Available keys, defined in `src/messages.js`:
 | Group | Keys |
 | --- | --- |
 | General | `placeholder`, `linkHint`, `tagHint`, `cellMenu` |
+| Footnotes | `footnoteHint`, `footnoteBackHint`, `footnotes`, `footnoteBackLabel` (last two used by `renderMarkdown`) |
 | Toolbar (`toolbar`) | `heading`, `bold`, `italic`, `strike`, `code`, `link`, `quote`, `bulletList`, `orderedList`, `taskList`, `table`, `image`, `undo`, `redo`, `source`, `import`, `export` |
 | Table menu | `noColor`, `insertColumnRight`, `insertRowBelow`, `mergeRight`, `mergeDown`, `splitCell`, `removeRow`, `removeColumn`, `removeTable`, `autoWidths`, `addHeader`, `removeHeader` |
 | Colors (`colors`) | `gray`, `blue`, `cyan`, `green`, `yellow`, `red`, `purple` |
@@ -531,6 +554,16 @@ CSS variables, at load time or per theme:
 | `--etch-cell-padding` | Cell padding |
 | `--etch-table-gutter` | Left and right table indent |
 | `--etch-<hue>-<1 to 3>` | Cell colors, e.g. `--etch-green-1` |
+| `--etch-cell-color` | Text color of colored cells |
+
+Dark theme: add the `etch-dark` class to the editor, or to an ancestor such as `html` when the whole application switches theme. Cell colors switch to a dark palette with light text, and the table menu, attached to `body`, follows the editor. The rest of the editor already uses the text color of the page.
+
+```js
+// Follows the application theme
+document.documentElement.classList.toggle("etch-dark", isDark)
+```
+
+The dark palette is set with the `$dark-colors` SCSS variable, same structure as `$colors`. When only `$colors` is replaced, the dark palette is derived from it by darkening each color.
 
 Classes, for the rest. They have low specificity and can be overridden without `!important`:
 
@@ -540,7 +573,7 @@ Classes, for the rest. They have low specificity and can be overridden without `
 .etch-toolbar { background: var(--color-surface); }
 ```
 
-Available classes: `etch-toolbar`, `etch-toolbar__button`, `etch-syntax`, `etch-h1` to `etch-h6`, `etch-strong`, `etch-em`, `etch-strike`, `etch-code`, `etch-codeblock`, `etch-link`, `etch-tag`, `etch-quote`, `etch-task`, `etch-bullet`, `etch-hr`, `etch-image`, `etch-table`, `etch-menu`. Code highlighting uses the `tok-*` classes (`tok-keyword`, `tok-string`...).
+Available classes: `etch-toolbar`, `etch-toolbar__button`, `etch-syntax`, `etch-h1` to `etch-h6`, `etch-strong`, `etch-em`, `etch-strike`, `etch-code`, `etch-codeblock`, `etch-link`, `etch-tag`, `etch-footnote-ref`, `etch-footnote-label`, `etch-quote`, `etch-task`, `etch-task-done`, `etch-bullet`, `etch-hr`, `etch-image`, `etch-table`, `etch-menu`. Code highlighting uses the `tok-*` classes (`tok-keyword`, `tok-string`...).
 
 To write all the styles yourself, do not import `style.scss`: the editor stays functional without any stylesheet.
 
@@ -567,6 +600,7 @@ This part can be reused as is in online help. Users do not need to know Markdown
 | Horizontal rule | `---` alone on its line |  |
 | Line break without a new paragraph | A backslash `\` or two spaces at the end of the line |  |
 | Tag | `#word` | Autocompletion after `#` |
+| Footnote | `[^1]` in the text, `[^1]: text` at the start of a line |  |
 
 The syntax disappears when the cursor leaves the line or element, and shows again when you come back to edit it. The Show Markdown button displays the whole raw text.
 
@@ -576,7 +610,8 @@ The syntax disappears when the cursor leaves the line or element, and shows agai
 | --- | --- |
 | Undo, redo | Ctrl+Z, Ctrl+Y (Cmd on Mac) |
 | Continue a list or quote | Enter at the end of the line; Enter on an empty line to exit |
-| Open a link | Ctrl + click (Cmd + click on Mac) |
+| Open a link | Ctrl + click (Cmd + click on Mac), or a single click if the application enables it |
+| Go to a footnote, or back to its reference | Ctrl + click on the footnote label |
 | Check a box | Click the box |
 | Show all tag suggestions | Ctrl + Space after `#` |
 

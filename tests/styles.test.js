@@ -22,4 +22,14 @@ describe("styles", () => {
     expect(css).toContain("--etch-brand-3: #333333")
     expect(css).not.toContain("blue")
   })
+
+  it("fournit un thème sombre, déduit d'une palette surchargée", () => {
+    const { css } = compile(path)
+    expect(css).toContain(".etch-dark .etch")
+    expect(css).toContain("--etch-blue-1: #1e3a8a")
+    const custom = compileString(`@use "etch" with ($colors: ("brand": (#ffffff, #888888, #000000)));`, {
+      loadPaths: [fileURLToPath(new URL("../src/styles", import.meta.url))],
+    }).css
+    expect(custom.match(/--etch-brand-1: [^;]+/g)).toHaveLength(2)
+  })
 })

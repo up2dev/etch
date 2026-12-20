@@ -3,6 +3,10 @@ export const messages = {
     placeholder: "Commencez à écrire...",
     linkHint: "Ctrl + clic pour ouvrir le lien",
     tagHint: "Ctrl + clic pour sélectionner ce tag",
+    footnoteHint: "Ctrl + clic pour aller à la note",
+    footnoteBackHint: "Ctrl + clic pour revenir à l'appel de note",
+    footnotes: "Notes",
+    footnoteBackLabel: "Revenir à l'appel de note {0}",
     toolbar: {
       heading: "Titre",
       bold: "Gras (Ctrl+B)",
@@ -49,6 +53,10 @@ export const messages = {
     placeholder: "Start writing...",
     linkHint: "Ctrl + click to open the link",
     tagHint: "Ctrl + click to select this tag",
+    footnoteHint: "Ctrl + click to go to the footnote",
+    footnoteBackHint: "Ctrl + click to go back to the reference",
+    footnotes: "Footnotes",
+    footnoteBackLabel: "Back to reference {0}",
     toolbar: {
       heading: "Heading",
       bold: "Bold (Ctrl+B)",

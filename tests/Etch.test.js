@@ -84,7 +84,7 @@ describe("Etch", () => {
     const event = new Event("paste", { bubbles: true, cancelable: true })
     event.clipboardData = { files: [file] }
     view().contentDOM.dispatchEvent(event)
-    await vi.waitFor(() => expect(emitted()).toBe("![photo](https://cdn.fr/photo.png)"))
+    await vi.waitFor(() => expect(emitted()).toBe("![photo](https://cdn.fr/photo.png)\n"))
     expect(uploadImage).toHaveBeenCalledWith(file)
   })
 
@@ -92,7 +92,7 @@ describe("Etch", () => {
     const uploadImage = vi.fn().mockResolvedValue("/img.png")
     create({ modelValue: "", uploadImage })
     await wrapper.vm.upload([new File(["x"], "a.png", { type: "image/png" }), new File(["x"], "a.txt", { type: "text/plain" })])
-    expect(emitted()).toBe("![a](/img.png)")
+    expect(emitted()).toBe("![a](/img.png)\n")
     expect(uploadImage).toHaveBeenCalledTimes(1)
   })
 

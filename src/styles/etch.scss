@@ -1,4 +1,6 @@
+@use "sass:color";
 @use "sass:list";
+@use "sass:map";
 
 // Styles de base d'Etch.
 // Surcharge : variables SCSS (@use "@up2dev/etch/style.scss" with (...)),
@@ -9,7 +11,7 @@ $border: currentColor !default;
 $radius: 4px !default;
 
 // Palette des cellules : teinte => [clair, moyen, fort]
-$colors: (
+$default-colors: (
   "gray": (#f3f4f6, #d1d5db, #9ca3af),
   "blue": (#dbeafe, #93c5fd, #3b82f6),
   "cyan": (#cffafe, #67e8f9, #06b6d4),
@@ -17,7 +19,39 @@ $colors: (
   "yellow": (#fef9c3, #fde047, #eab308),
   "red": (#fee2e2, #fca5a5, #ef4444),
   "purple": (#ede9fe, #c4b5fd, #8b5cf6),
-) !default;
+);
+$colors: $default-colors !default;
+
+// Palette du thème sombre (classe etch-dark). Sans valeur, elle est déduite de $colors.
+$dark-colors: null !default;
+$default-dark-colors: (
+  "gray": (#374151, #4b5563, #6b7280),
+  "blue": (#1e3a8a, #1e40af, #2563eb),
+  "cyan": (#164e63, #155e75, #0e7490),
+  "green": (#14532d, #166534, #15803d),
+  "yellow": (#422006, #713f12, #a16207),
+  "red": (#7f1d1d, #991b1b, #b91c1c),
+  "purple": (#4c1d95, #5b21b6, #6d28d9),
+);
+
+@function dark-palette() {
+  @if $dark-colors {
+    @return $dark-colors;
+  }
+  @if $colors == $default-colors {
+    @return $default-dark-colors;
+  }
+  // Palette personnalisée : chaque couleur assombrie
+  $dark: ();
+  @each $hue, $levels in $colors {
+    $shades: ();
+    @each $level in $levels {
+      $shades: list.append($shades, color.mix($level, #111827, 45%), $separator: comma);
+    }
+    $dark: map.set($dark, $hue, $shades);
+  }
+  @return $dark;
+}
 
 .etch,
 .etch-content {
@@ -32,13 +66,28 @@ $colors: (
   }
 }
 
+// Thème sombre : classe etch-dark sur l'éditeur ou un ancêtre (html, body...)
+.etch-dark .etch,
+.etch.etch-dark,
+.etch-dark .etch-content,
+.etch-content.etch-dark {
+  color-scheme: dark;
+  --etch-cell-color: #f3f4f6;
+
+  @each $hue, $levels in dark-palette() {
+    @for $i from 1 through 3 {
+      --etch-#{$hue}-#{$i}: #{list.nth($levels, $i)};
+    }
+  }
+}
+
 // Couleurs de cellules, dans l'éditeur comme à l'affichage (renderMarkdown)
 @each $hue, $levels in $colors {
   @for $i from 1 through 3 {
     .etch [data-color="#{$hue}-#{$i}"],
     .etch-content [data-color="#{$hue}-#{$i}"] {
       background-color: var(--etch-#{$hue}-#{$i});
-      color: #1f2937;
+      color: var(--etch-cell-color, #1f2937);
     }
   }
 }
@@ -108,6 +157,8 @@ $colors: (
   .etch-em { font-style: italic; }
   .etch-strike { text-decoration: line-through; }
   .etch-link { text-decoration: underline; }
+  .etch-footnote-ref { font-size: 0.75em; vertical-align: super; line-height: 0; }
+  .etch-footnote-label { font-weight: 700; }
 
   .etch-tag {
     padding: 0 0.35em;
@@ -279,6 +330,12 @@ $colors: (
   }
 }
 
+// Tâche faite
+.etch .etch-task-done {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
 // Coloration syntaxique des blocs de code (classes tok-* de @lezer/highlight),
 // teintes moyennes lisibles en thème clair comme sombre
 .etch .etch-codeblock {
@@ -289,4 +346,19 @@ $colors: (
   .tok-comment { font-style: italic; }
   .tok-typeName, .tok-className, .tok-tagName { color: #0891b2; }
   .tok-variableName, .tok-variableName2, .tok-propertyName, .tok-attributeName { color: #3b82f6; }
+}
+
+// Notes de bas de page rendues par renderMarkdown
+.etch-content {
+  .footnotes { font-size: 0.875em; }
+
+  // Titre « Notes » réservé aux lecteurs d'écran
+  .footnotes .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }

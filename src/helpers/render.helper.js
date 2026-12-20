@@ -1,5 +1,7 @@
-import { marked } from "marked"
+import { Marked } from "marked"
+import markedFootnote from "marked-footnote"
 import DOMPurify from "dompurify"
+import { messages } from "../messages.js"
 
 // Instance dédiée : les règles ci-dessous ne touchent pas le DOMPurify de l'application
 const purify = DOMPurify(window)
@@ -22,10 +24,27 @@ export function sanitize(html) {
   return purify.sanitize(html)
 }
 
+// Une instance par langue (textes des notes), distincte du marked de l'application
+const parsers = new Map()
+
+function parser(locale) {
+  const texts = messages[locale] ?? messages.fr
+  if (!parsers.has(texts)) {
+    parsers.set(
+      texts,
+      new Marked({ gfm: true }).use(markedFootnote({ description: texts.footnotes, backRefLabel: texts.footnoteBackLabel })),
+    )
+  }
+  return parsers.get(texts)
+}
+
 /**
  * Markdown -> HTML nettoyé, pour l'affichage hors éditeur (v-html).
- * Les attributs data-color des cellules sont conservés.
+ * Les attributs data-color des cellules sont conservés, les notes de bas de page rendues.
+ * @param {string} source
+ * @param {Object} [options]
+ * @param {string} [options.locale] - fr ou en, pour les textes des notes
  */
-export function renderMarkdown(source = "") {
-  return sanitize(marked.parse(source, { gfm: true }))
+export function renderMarkdown(source = "", { locale = "fr" } = {}) {
+  return sanitize(parser(locale).parse(source))
 }

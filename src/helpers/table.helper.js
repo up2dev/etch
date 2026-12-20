@@ -192,7 +192,7 @@ function cellStyle(cell, align) {
   if (cell.color) {
     const [hue, level] = cell.color.split("-")
     const fallback = COLOR_VALUES[hue]?.[level - 1]
-    if (fallback) rules.push(`background-color: var(--etch-${cell.color}, ${fallback}); color: #1f2937`)
+    if (fallback) rules.push(`background-color: var(--etch-${cell.color}, ${fallback}); color: var(--etch-cell-color, #1f2937)`)
   }
   if (align) rules.push(`text-align: ${align}`)
   return rules.length ? ` style="${rules.join("; ")}"` : ""

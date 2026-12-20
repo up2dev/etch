@@ -81,7 +81,7 @@ describe("menu contextuel", () => {
     const menu = contextMenu(cell(1, 0))
     expect(menu.querySelectorAll(".etch-menu__swatch")).toHaveLength(21)
     menu.querySelector('[data-color="yellow-3"]').click()
-    expect(view.state.doc.toString()).toContain('<td data-color="yellow-3" style="background-color: var(--etch-yellow-3, #eab308); color: #1f2937">1</td>')
+    expect(view.state.doc.toString()).toContain('<td data-color="yellow-3" style="background-color: var(--etch-yellow-3, #eab308); color: var(--etch-cell-color, #1f2937)">1</td>')
     expect(document.querySelector(".etch-menu")).toBeNull()
   })
 

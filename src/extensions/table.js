@@ -134,7 +134,7 @@ class TableWidget extends WidgetType {
     // jamais de navigation dans l'onglet courant
     wrapper.addEventListener("mousedown", (event) => {
       const a = event.target.closest?.("a[href]")
-      if (!a || !isOpenClick(event, readOnly)) return
+      if (!a || !isOpenClick(event, view.state)) return
       event.preventDefault()
       openLink(a.getAttribute("href"))
     })
@@ -318,6 +318,8 @@ class TableWidget extends WidgetType {
     const menu = document.createElement("div")
     // Classe etch : variables et couleurs disponibles hors de l'éditeur
     menu.className = "etch etch-menu"
+    // Menu rattaché à body : il suit le thème sombre de l'éditeur
+    if (wrapper.closest(".etch-dark")) menu.classList.add("etch-dark")
     menu.setAttribute("role", "menu")
 
     // Le menu ne prend pas le focus : la saisie en cours est intégrée à l'opération

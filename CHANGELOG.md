@@ -1,12 +1,26 @@
 # Changelog
 
+## 0.2.0
+
+Footnotes: superscript references and Ctrl + click navigation in the editor, rendering of references and footnote list in `renderMarkdown`, which now accepts a `locale` option.
+
+Option `click-opens-links`: links, tags and footnotes open with a single click.
+
+Dark theme with the `etch-dark` class, dark cell palette set with `$dark-colors` or derived from `$colors`.
+
+Done tasks struck through. An inserted image goes on its own line, with the cursor after it, so it is displayed at once.
+
+Colored cells saved as HTML use `--etch-cell-color` for their text color.
+
+Online demo: https://up2dev.github.io/etch/
+
 ## 0.1.2
 
 README and user guide translated into English.
 
 ## 0.1.1
 
-Package description and keywords revised for npm search.
+Package description and keywords updated for npm search.
 
 ## 0.1.0
 

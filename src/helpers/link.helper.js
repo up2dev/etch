@@ -1,3 +1,5 @@
+import { Facet } from "@codemirror/state"
+
 const SAFE_PROTOCOLS = ["http:", "https:", "mailto:", "tel:"]
 
 /** Adresse autorisée à l'ouverture (protocoles sûrs ou chemin relatif), sinon null. */
@@ -18,7 +20,15 @@ export function openLink(href) {
   return Boolean(url)
 }
 
-/** Clic d'ouverture : Ctrl (Cmd sur Mac), ou simple clic en lecture seule. */
-export function isOpenClick(event, readOnly) {
-  return event.button === 0 && (readOnly || event.ctrlKey || event.metaKey)
+/** Liens, tags et notes ouverts d'un simple clic (option clickOpensLinks ou lecture seule). */
+export const directOpen = Facet.define({ combine: (values) => values.some(Boolean) })
+
+/** Le simple clic suffit-il dans cet état ? */
+export function opensOnClick(state) {
+  return state.readOnly || state.facet(directOpen)
+}
+
+/** Clic d'ouverture : Ctrl (Cmd sur Mac), ou simple clic si opensOnClick. */
+export function isOpenClick(event, state) {
+  return event.button === 0 && (opensOnClick(state) || event.ctrlKey || event.metaKey)
 }

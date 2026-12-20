@@ -44,6 +44,11 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  // Ouvre liens, tags et notes d'un simple clic, au lieu de Ctrl + clic
+  clickOpensLinks: {
+    type: Boolean,
+    default: false,
+  },
   // @tag-click="(tag) => ..." : Ctrl + clic sur un tag (clic en lecture seule)
   onTagClick: {
     type: Function,

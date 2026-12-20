@@ -90,3 +90,15 @@ describe("ouverture", () => {
     expect(click.defaultPrevented).toBe(true)
   })
 })
+
+describe("option clickOpensLinks", () => {
+  it("ouvre les liens d'un simple clic et retire l'infobulle Ctrl + clic", async () => {
+    const { directOpen } = await import("../src/helpers/link.helper.js")
+    const messages = resolveMessages("fr")
+    view = createView("[site](https://a.fr)\n\nfin", { cursor: 25, extensions: [livePreview(messages), directOpen.of(true)] })
+    const link = view.contentDOM.querySelector(".etch-link")
+    expect(link.title).toBe("")
+    press(link)
+    expect(open).toHaveBeenCalledWith("https://a.fr/", "_blank", "noopener,noreferrer")
+  })
+})

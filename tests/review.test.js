@@ -81,6 +81,6 @@ describe("revue : éditeur", () => {
   it("image : texte alternatif et adresse échappés", () => {
     view = createView("", { cursor: 0 })
     insertImage(view, "/img/mon image (1).png", "photo [1]")
-    expect(view.state.doc.toString()).toBe("![photo \\[1\\]](</img/mon image (1).png>)")
+    expect(view.state.doc.toString()).toBe("![photo \\[1\\]](</img/mon image (1).png>)\n")
   })
 })
