@@ -245,6 +245,11 @@ class TableWidget extends WidgetType {
       } else if (event.key === "Enter" && !event.shiftKey) {
         event.preventDefault()
         el.blur()
+      } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "a") {
+        // Ctrl+A sélectionne la cellule, pas tout le document
+        event.preventDefault()
+        event.stopPropagation()
+        window.getSelection().selectAllChildren(el)
       } else if (event.key === "Tab") {
         event.preventDefault()
         const cells = [...wrapper.querySelectorAll("th, td")]

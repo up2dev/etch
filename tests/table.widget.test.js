@@ -301,3 +301,14 @@ describe("lecture seule", () => {
     expect(editable()).toBeGreaterThan(0)
   })
 })
+
+describe("Ctrl+A dans une cellule", () => {
+  it("sélectionne le contenu de la cellule au lieu du document", () => {
+    mount()
+    const cell = view.dom.querySelector(".etch-table td")
+    const event = new KeyboardEvent("keydown", { key: "a", ctrlKey: true, bubbles: true, cancelable: true })
+    cell.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(true)
+    expect(window.getSelection().anchorNode === cell || cell.contains(window.getSelection().anchorNode)).toBe(true)
+  })
+})
