@@ -10,6 +10,8 @@ Dark theme with the `etch-dark` class, dark cell palette set with `$dark-colors`
 
 Done tasks struck through. An inserted image goes on its own line, with the cursor after it, so it is displayed at once.
 
+Tables are no longer editable after switching the editor to read-only.
+
 Colored cells saved as HTML use `--etch-cell-color` for their text color.
 
 Online demo: https://up2dev.github.io/etch/

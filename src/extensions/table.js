@@ -65,10 +65,11 @@ function renderInline(text) {
 }
 
 class TableWidget extends WidgetType {
-  constructor(source, messages) {
+  constructor(source, messages, readOnly) {
     super()
     this.source = source
     this.messages = messages
+    this.readOnly = readOnly
   }
 
   // Analysé à la première utilisation : un widget identique (eq) n'est jamais analysé
@@ -77,8 +78,9 @@ class TableWidget extends WidgetType {
     return this.parsed
   }
 
+  // Passage en lecture seule : le tableau est redessiné sans édition
   eq(other) {
-    return other.source === this.source
+    return other.source === this.source && other.readOnly === this.readOnly
   }
 
   ignoreEvent() {
@@ -91,7 +93,7 @@ class TableWidget extends WidgetType {
     wrapper.contentEditable = "false"
 
     const tableEl = document.createElement("table")
-    const readOnly = view.state.readOnly
+    const readOnly = this.readOnly
     const colgroup = document.createElement("colgroup")
     this.table.widths.forEach((width) => {
       const col = document.createElement("col")
@@ -427,7 +429,7 @@ function position(el) {
 
 function buildTables(state, messages) {
   const decorations = findTables(state).map(({ from, to }) =>
-    Decoration.replace({ widget: new TableWidget(state.sliceDoc(from, to), messages), block: true }).range(from, to),
+    Decoration.replace({ widget: new TableWidget(state.sliceDoc(from, to), messages, state.readOnly), block: true }).range(from, to),
   )
   return Decoration.set(decorations)
 }

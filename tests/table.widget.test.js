@@ -282,3 +282,22 @@ describe("protection de la source", () => {
     expect(view.state.doc.toString()).toBe("intro\n\nfin")
   })
 })
+
+describe("lecture seule", () => {
+  it("retire l'édition des tableaux quand l'éditeur passe en lecture seule, et la rend ensuite", async () => {
+    const { Compartment, EditorState } = await import("@codemirror/state")
+    const mode = new Compartment()
+    view = createView(doc, { cursor: 0, extensions: [tables(resolveMessages("fr")), mode.of(EditorState.readOnly.of(false))] })
+    const editable = () => [...view.dom.querySelectorAll(".etch-table td, .etch-table th")].filter((el) => el.contentEditable === "true").length
+    const controls = () => view.dom.querySelectorAll(".etch-table__remove, .etch-table__resize").length
+    expect(editable()).toBeGreaterThan(0)
+    expect(controls()).toBeGreaterThan(0)
+
+    view.dispatch({ effects: mode.reconfigure(EditorState.readOnly.of(true)) })
+    expect(editable()).toBe(0)
+    expect(controls()).toBe(0)
+
+    view.dispatch({ effects: mode.reconfigure(EditorState.readOnly.of(false)) })
+    expect(editable()).toBeGreaterThan(0)
+  })
+})
