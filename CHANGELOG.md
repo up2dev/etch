@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+Ctrl+A in a table cell selects the cell content instead of the document.
+
 ## 0.2.0
 
 Footnotes: superscript references and Ctrl + click navigation in the editor, rendering of references and footnote list in `renderMarkdown`, which now accepts a `locale` option.
@@ -10,7 +14,7 @@ Dark theme with the `etch-dark` class, dark cell palette set with `$dark-colors`
 
 Done tasks struck through. An inserted image goes on its own line, with the cursor after it, so it is displayed at once.
 
-Tables are no longer editable after switching the editor to read-only. Ctrl+A in a table cell selects the cell content instead of the document.
+Tables are no longer editable after switching the editor to read-only.
 
 Colored cells saved as HTML use `--etch-cell-color` for their text color.
 
