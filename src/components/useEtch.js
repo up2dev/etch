@@ -10,7 +10,7 @@ import { livePreview } from "../extensions/livePreview.js"
 import { tables } from "../extensions/table.js"
 import { tagCompletion, tagPreview } from "../extensions/tags.js"
 import { extractTags } from "../helpers/tag.helper.js"
-import { activeFormats, commands, insertImage, toggleBold, toggleItalic } from "../helpers/commands.helper.js"
+import { activeFormats, commands, insertHardBreak, insertImage, toggleBold, toggleItalic } from "../helpers/commands.helper.js"
 import { directOpen } from "../helpers/link.helper.js"
 import { resolveMessages } from "../messages.js"
 
@@ -67,6 +67,7 @@ export function useEtch(target, { model, source, props }) {
         keymap.of([
           { key: "Mod-b", run: toggleBold },
           { key: "Mod-i", run: toggleItalic },
+          { key: "Shift-Enter", run: insertHardBreak },
           ...defaultKeymap,
           ...historyKeymap,
         ]),

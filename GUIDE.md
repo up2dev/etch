@@ -508,7 +508,7 @@ Available keys, defined in `src/messages.js`:
 | General | `placeholder`, `linkHint`, `tagHint`, `cellMenu` |
 | Footnotes | `footnoteHint`, `footnoteBackHint`, `footnotes`, `footnoteBackLabel` (last two used by `renderMarkdown`) |
 | Toolbar (`toolbar`) | `heading`, `bold`, `italic`, `strike`, `code`, `link`, `quote`, `bulletList`, `orderedList`, `taskList`, `table`, `image`, `undo`, `redo`, `source`, `import`, `export` |
-| Table menu | `noColor`, `insertColumnRight`, `insertRowBelow`, `mergeRight`, `mergeDown`, `splitCell`, `removeRow`, `removeColumn`, `removeTable`, `autoWidths`, `addHeader`, `removeHeader` |
+| Table menu | `noColor`, `insertColumnRight`, `insertRowBelow`, `mergeRight`, `mergeDown`, `splitCell`, `removeRow`, `removeColumn`, `removeTable`, `autoWidths`, `addHeader`, `removeHeader`, `alignLeft`, `alignCenter`, `alignRight` |
 | Colors (`colors`) | `gray`, `blue`, `cyan`, `green`, `yellow`, `red`, `purple` |
 
 The toolbar follows a language change immediately. The table menu, tooltips and placeholder take the language when the editor is mounted (or when switching to source mode).
@@ -598,7 +598,7 @@ This part can be reused as is in online help. Users do not need to know Markdown
 | Checkbox | `- [ ] to do`, `- [x] done` | Task list button |
 | Quote | `> text` | Quote button |
 | Horizontal rule | `---` alone on its line |  |
-| Line break without a new paragraph | A backslash `\` or two spaces at the end of the line |  |
+| Line break without a new paragraph | A backslash `\` or two spaces at the end of the line | Shift+Enter |
 | Tag | `#word` | Autocompletion after `#` |
 | Footnote | `[^1]` in the text, `[^1]: text` at the start of a line |  |
 
@@ -610,6 +610,7 @@ The syntax disappears when the cursor leaves the line or element, and shows agai
 | --- | --- |
 | Undo, redo | Ctrl+Z, Ctrl+Y (Cmd on Mac) |
 | Continue a list or quote | Enter at the end of the line; Enter on an empty line to exit |
+| Line break in the same paragraph | Shift+Enter |
 | Open a link | Ctrl + click (Cmd + click on Mac), or a single click if the application enables it |
 | Go to a footnote, or back to its reference | Ctrl + click on the footnote label |
 | Check a box | Click the box |
@@ -618,9 +619,11 @@ The syntax disappears when the cursor leaves the line or element, and shows agai
 ### Tables
 
 - **Create**: Table button, which inserts a 3 × 3 table.
-- **Type**: click in a cell. Tab moves to the next one, Shift+Tab to the previous one, Enter confirms, Escape cancels. Bold, italic and links are written in Markdown inside the cell.
-- **Cell menu**: "..." button on the right of the cell, or right click. It offers the background color (21 colors), inserting a row or column, merging with the cell on the right or below, splitting, removing a row or column, the header row and automatic widths.
+- **Type**: click in a cell. Tab moves to the next one, Shift+Tab to the previous one, Enter confirms, Escape cancels, Shift+Enter starts a new line in the cell (saved as `<br>`). Bold, italic and links are written in Markdown inside the cell.
+- **Cell menu**: "..." button on the right of the cell, or right click. It offers the background color (21 colors), the column alignment (left, center, right; clicking the active one again restores the default), inserting a row or column, merging with the cell on the right or below, splitting, removing a row or column, the header row and automatic widths.
 - **Column width**: drag the right border of a cell in the first row.
 - **Remove the table**: trash icon at the top right on hover, or the last option of the menu. Ctrl+Z restores it.
 
 Typing just before or just after a table puts the text on its own line: the table cannot be damaged by mistake.
+
+A table can also be typed in Markdown (`| a | b |`, then `| --- | --- |`): it stays as raw text while you type its rows, and is displayed as a table once the cursor leaves it.

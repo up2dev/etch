@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0
+
+Column alignment (left, center, right) in the table cell menu, saved in GFM (`:---:`) for simple tables.
+
+Shift+Enter inserts a line break without a new paragraph (a backslash at the end of the line), and a plain new line in code blocks.
+
+Shift+Enter starts a new line in a table cell, saved as `<br>`.
+
+A table typed in Markdown stays as raw text while it is typed, instead of being rendered after the delimiter row and pushing the next characters to a new line.
+
 ## 0.2.1
 
 Ctrl+A in a table cell selects the cell content instead of the document.

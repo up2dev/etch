@@ -312,3 +312,52 @@ describe("Ctrl+A dans une cellule", () => {
     expect(window.getSelection().anchorNode === cell || cell.contains(window.getSelection().anchorNode)).toBe(true)
   })
 })
+
+describe("saisie d'un tableau au clavier", () => {
+  const type = (text) => {
+    for (const ch of text) {
+      const pos = view.state.selection.main.head
+      view.dispatch(view.state.update({ changes: { from: pos, insert: ch }, selection: { anchor: pos + 1 }, userEvent: "input.type" }))
+    }
+  }
+
+  it("reste en texte brut pendant la frappe, puis s'affiche en tableau", () => {
+    view = createView("", { cursor: 0, extensions: tables(resolveMessages("fr")) })
+    type("| a | b |\n| --- | --- |\n| 1 | 2 |")
+    expect(view.state.doc.toString()).toBe("| a | b |\n| --- | --- |\n| 1 | 2 |")
+    expect(view.dom.querySelector(".etch-table")).toBeNull()
+
+    type("\n\nSuite")
+    expect(view.state.doc.toString()).toBe("| a | b |\n| --- | --- |\n| 1 | 2 |\n\nSuite")
+    expect(view.dom.querySelector(".etch-table")).not.toBeNull()
+  })
+})
+
+describe("retour à la ligne dans une cellule", () => {
+  it("Maj+Entrée insère <br>, enregistré et rendu comme un saut de ligne", () => {
+    mount()
+    const el = cell(1, 0)
+    focus(el)
+    const range = document.createRange()
+    range.setStart(el.firstChild, 1)
+    window.getSelection().removeAllRanges()
+    window.getSelection().addRange(range)
+    el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", shiftKey: true, bubbles: true, cancelable: true }))
+    el.append("suite")
+    blur(el)
+    expect(view.state.doc.toString()).toContain("| 1<br>suite | **2** |")
+    expect(cell(1, 0).innerHTML).toBe("1<br>suite")
+  })
+})
+
+describe("alignement depuis le menu", () => {
+  it("centre la colonne de la cellule et marque le bouton actif", () => {
+    mount()
+    let menu = contextMenu(cell(1, 1))
+    menu.querySelector('[data-align="center"]').click()
+    expect(view.state.doc.toString()).toContain("| --- | :---: |")
+    menu = contextMenu(cell(1, 1))
+    expect(menu.querySelector('[data-align="center"]').getAttribute("aria-pressed")).toBe("true")
+    menu.remove()
+  })
+})

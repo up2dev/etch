@@ -193,3 +193,13 @@ describe("ligne d'en-tête", () => {
     expect(back.rows[1][0]).toMatchObject({ text: "" })
   })
 })
+
+describe("alignement des colonnes", () => {
+  it("aligne une colonne, reste en GFM, et revient au défaut au second appel", async () => {
+    const { setColumnAlign, parseTable, serializeTable } = await import("../src/helpers/table.helper.js")
+    const table = parseTable("| a | b |\n| --- | --- |\n| 1 | 2 |")
+    const centered = setColumnAlign(table, 1, "center")
+    expect(serializeTable(centered)).toBe("| a | b |\n| --- | :---: |\n| 1 | 2 |")
+    expect(setColumnAlign(centered, 1, "center").align).toEqual([null, null])
+  })
+})

@@ -13,7 +13,7 @@ This README summarizes the API. The [user guide](GUIDE.md) covers each use case 
 - Obsidian-style tags (`#meeting`, `#project/etch`): rendered as labels, autocompletion after `#`, Ctrl + click forwarded to the application.
 - Footnotes (`[^1]` and `[^1]: text`): references shown as superscript, Ctrl + click jumps between a reference and its footnote.
 - Code blocks with syntax highlighting, languages loaded on demand.
-- Tables edited cell by cell, resizable columns (right border of the first row), cell menu (button on the active cell, or right click): background color, insert and remove rows and columns, merge and split cells, automatic widths, optional header row. A button on hover removes the table (Ctrl+Z restores it).
+- Tables edited cell by cell (Shift+Enter for a line break in a cell), or typed in Markdown, resizable columns (right border of the first row), cell menu (button on the active cell, or right click): background color, column alignment, insert and remove rows and columns, merge and split cells, automatic widths, optional header row. A button on hover removes the table (Ctrl+Z restores it).
 - Source mode (raw Markdown), read-only mode, undo / redo.
 - Import and export of `.md` files, image upload by paste, drag and drop or exposed method.
 - Sanitized HTML rendering for display outside the editor.
@@ -75,7 +75,7 @@ To control the editor from outside, for example with `toolbar` set to `false`:
 | `focus()` | Focuses the editor |
 | `view` | CodeMirror instance (`EditorView`) |
 
-Shortcuts: `Ctrl+B`, `Ctrl+I`, `Ctrl+Z`, `Ctrl+Y`, and `Enter`, which continues lists and quotes.
+Shortcuts: `Ctrl+B`, `Ctrl+I`, `Ctrl+Z`, `Ctrl+Y`, `Enter`, which continues lists and quotes, and `Shift+Enter` for a line break without a new paragraph.
 
 ### Helpers
 

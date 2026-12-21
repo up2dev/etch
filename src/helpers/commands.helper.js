@@ -245,6 +245,21 @@ export function activeFormats(state) {
   return active
 }
 
+/**
+ * Maj+Entrée : retour à la ligne simple, écrit avec une barre oblique inverse
+ * en fin de ligne. Dans le code, simple saut de ligne.
+ */
+export function insertHardBreak(view) {
+  const { state } = view
+  if (state.readOnly) return false
+  let inCode = false
+  for (let node = syntaxTree(state).resolveInner(state.selection.main.head, -1); node; node = node.parent) {
+    if (["FencedCode", "CodeBlock", "InlineCode"].includes(node.name)) inCode = true
+  }
+  view.dispatch(state.update(state.replaceSelection(inCode ? "\n" : "\\\n"), { scrollIntoView: true, userEvent: "input" }))
+  return true
+}
+
 export const commands = {
   bold: toggleBold,
   italic: toggleItalic,

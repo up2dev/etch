@@ -410,6 +410,13 @@ export function setColumnWidths(table, widths) {
   return next
 }
 
+/** Aligne une colonne ; le même alignement une seconde fois revient au défaut. */
+export function setColumnAlign(table, c, align) {
+  const next = clone(table)
+  next.align[c] = table.align[c] === align ? null : align
+  return next
+}
+
 /** Active ou retire la ligne d'en-tête. */
 export function setHeader(table, header) {
   const next = clone(table)

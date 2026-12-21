@@ -21,6 +21,7 @@ import {
   setColumnWidths,
   setHeader,
   setCellText,
+  setColumnAlign,
   splitCell,
 } from "../helpers/table.helper.js"
 import { icon } from "../icons.js"
@@ -52,12 +53,45 @@ export function findTables(state) {
   syntaxTree(state).iterate({
     enter: (node) => {
       if (isTableNode(state, node)) {
-        tables.push({ from: node.from, to: node.to })
+        tables.push({ from: node.from, to: node.to, html: node.name !== "Table" })
         return false
       }
     },
   })
   return tables
+}
+
+/**
+ * Saisie d'un tableau Markdown au clavier : vrai tant que l'utilisateur tape
+ * dans un tableau GFM ou sur la ligne qui le suit, faux dès que le curseur s'en éloigne.
+ */
+const typing = StateField.define({
+  create: () => false,
+  update(value, tr) {
+    if (!value && !tr.docChanged) return false
+    const head = tr.state.selection.main.head
+    const near = findTables(tr.state).filter((t) => !t.html && head >= t.from && head <= t.to + 1)
+    if (!near.length) return false
+    if (tr.isUserEvent("input") || tr.isUserEvent("delete")) {
+      let touched = false
+      tr.changes.iterChangedRanges((_fromA, _toA, fromB, toB) => {
+        if (near.some((t) => fromB <= t.to + 1 && toB >= t.from)) touched = true
+      })
+      if (touched) return true
+    }
+    return value
+  },
+})
+
+/** Tableau en cours de saisie : affiché en texte brut et non protégé. */
+function isTyped(state, t) {
+  const head = state.selection.main.head
+  return !t.html && state.field(typing, false) === true && head >= t.from && head <= t.to + 1
+}
+
+/** Début du tableau en cours de saisie, -1 sinon. */
+function typedTable(state) {
+  return findTables(state).find((t) => isTyped(state, t))?.from ?? -1
 }
 
 function renderInline(text) {
@@ -245,6 +279,17 @@ class TableWidget extends WidgetType {
       } else if (event.key === "Enter" && !event.shiftKey) {
         event.preventDefault()
         el.blur()
+      } else if (event.key === "Enter") {
+        // Maj+Entrée : retour à la ligne dans la cellule, écrit <br> (seule forme admise en GFM)
+        event.preventDefault()
+        const range = window.getSelection().getRangeAt(0)
+        range.deleteContents()
+        const br = document.createTextNode("<br>")
+        range.insertNode(br)
+        range.setStartAfter(br)
+        range.collapse(true)
+        window.getSelection().removeAllRanges()
+        window.getSelection().addRange(range)
       } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "a") {
         // Ctrl+A sélectionne la cellule, pas tout le document
         event.preventDefault()
@@ -356,6 +401,18 @@ class TableWidget extends WidgetType {
     }
     menu.append(palette)
 
+    // Alignement de la colonne : la seule granularité possible en Markdown
+    const aligns = document.createElement("div")
+    aligns.className = "etch-menu__align"
+    for (const [align, key] of [["left", "alignLeft"], ["center", "alignCenter"], ["right", "alignRight"]]) {
+      const button = iconButton("etch-menu__align-button", icon(key), t[key])
+      button.dataset.align = align
+      button.setAttribute("aria-pressed", String(this.table.align[c] === align))
+      button.addEventListener("click", () => run((table) => setColumnAlign(table, c, align)))
+      aligns.append(button)
+    }
+    menu.append(aligns)
+
     const actions = [
       ["noColor", (table) => setCellColor(table, r, c, null), Boolean(anchorAt(this.table, r, c).cell.color)],
       ["insertColumnRight", (table) => insertColumnRight(table, c), true],
@@ -433,9 +490,14 @@ function position(el) {
 }
 
 function buildTables(state, messages) {
-  const decorations = findTables(state).map(({ from, to }) =>
-    Decoration.replace({ widget: new TableWidget(state.sliceDoc(from, to), messages, state.readOnly), block: true }).range(from, to),
-  )
+  const decorations = findTables(state)
+    .filter((t) => !isTyped(state, t))
+    .map(({ from, to }) =>
+      Decoration.replace({ widget: new TableWidget(state.sliceDoc(from, to), messages, state.readOnly), block: true }).range(
+        from,
+        to,
+      ),
+    )
   return Decoration.set(decorations)
 }
 
@@ -447,7 +509,7 @@ function buildTables(state, messages) {
  */
 const protectTables = EditorState.transactionFilter.of((tr) => {
   if (!tr.docChanged || tr.isUserEvent("undo") || tr.isUserEvent("redo")) return tr
-  const ranges = findTables(tr.startState)
+  const ranges = findTables(tr.startState).filter((t) => !isTyped(tr.startState, t))
   if (!ranges.length) return tr
 
   let blocked = false
@@ -506,14 +568,19 @@ const protectTables = EditorState.transactionFilter.of((tr) => {
 
 /** Tableaux rendus et éditables (cellules, couleurs, fusions). */
 export function tables(messages) {
-  return [protectTables, tableField(messages)]
+  return [typing, protectTables, tableField(messages)]
 }
 
 function tableField(messages) {
   return StateField.define({
     create: (state) => buildTables(state, messages),
     update(value, tr) {
-      if (tr.docChanged || syntaxTree(tr.startState) !== syntaxTree(tr.state) || tr.reconfigured) {
+      if (
+        tr.docChanged ||
+        syntaxTree(tr.startState) !== syntaxTree(tr.state) ||
+        tr.reconfigured ||
+        (tr.selection && typedTable(tr.startState) !== typedTable(tr.state))
+      ) {
         return buildTables(tr.state, messages)
       }
       return value

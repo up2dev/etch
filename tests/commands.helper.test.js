@@ -153,3 +153,23 @@ describe("insertion d'image", () => {
     view.destroy()
   })
 })
+
+describe("retour à la ligne simple (Maj+Entrée)", () => {
+  it("écrit une barre oblique inverse et passe à la ligne", async () => {
+    const { insertHardBreak } = await import("../src/helpers/commands.helper.js")
+    const view = createView("Une ligne", { cursor: 9 })
+    insertHardBreak(view)
+    expect(view.state.doc.toString()).toBe("Une ligne\\\n")
+    expect(view.state.selection.main.head).toBe(11)
+    view.destroy()
+  })
+
+  it("insère un simple saut de ligne dans un bloc de code", async () => {
+    const { insertHardBreak } = await import("../src/helpers/commands.helper.js")
+    const doc = "```js\nconst a = 1\n```"
+    const view = createView(doc, { cursor: doc.indexOf("1") + 1 })
+    insertHardBreak(view)
+    expect(view.state.doc.toString()).toBe("```js\nconst a = 1\n\n```")
+    view.destroy()
+  })
+})

@@ -316,6 +316,27 @@ $default-dark-colors: (
   cursor: pointer;
 }
 
+.etch-menu__align {
+  display: flex;
+  gap: 0.25em;
+  padding: 0.25em;
+}
+
+.etch-menu__align-button {
+  display: inline-flex;
+  padding: 0.25em;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--etch-radius);
+  color: inherit;
+  cursor: pointer;
+
+  &[aria-pressed="true"] {
+    background: var(--etch-active-bg, rgb(0 0 0 / 0.08));
+    border-color: var(--etch-border);
+  }
+}
+
 .etch-menu__item {
   padding: 0.25em 0.5em;
   text-align: left;
