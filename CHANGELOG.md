@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+A table inserted from the toolbar is displayed at once, instead of showing its Markdown.
+
 ## 0.3.0
 
 Column alignment (left, center, right) in the table cell menu, saved in GFM (`:---:`) for simple tables.
