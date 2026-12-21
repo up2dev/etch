@@ -361,3 +361,12 @@ describe("alignement depuis le menu", () => {
     menu.remove()
   })
 })
+
+describe("insertion depuis la barre d'outils", () => {
+  it("affiche directement le tableau inséré", async () => {
+    const { commands } = await import("../src/helpers/commands.helper.js")
+    view = createView("Texte\n", { cursor: 6, extensions: tables(resolveMessages("fr")) })
+    commands.table(view)
+    expect(view.dom.querySelector(".etch-table")).not.toBeNull()
+  })
+})

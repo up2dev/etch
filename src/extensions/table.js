@@ -72,7 +72,8 @@ const typing = StateField.define({
     const head = tr.state.selection.main.head
     const near = findTables(tr.state).filter((t) => !t.html && head >= t.from && head <= t.to + 1)
     if (!near.length) return false
-    if (tr.isUserEvent("input") || tr.isUserEvent("delete")) {
+    // Frappe au clavier seulement : un tableau inséré ou collé s'affiche directement
+    if (tr.isUserEvent("input.type") || tr.isUserEvent("delete")) {
       let touched = false
       tr.changes.iterChangedRanges((_fromA, _toA, fromB, toB) => {
         if (near.some((t) => fromB <= t.to + 1 && toB >= t.from)) touched = true
