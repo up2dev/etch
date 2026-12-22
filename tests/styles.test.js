@@ -23,6 +23,11 @@ describe("styles", () => {
     expect(css).not.toContain("blue")
   })
 
+  it("retire la puce des tâches dans l'affichage hors éditeur", () => {
+    const { css } = compile(path)
+    expect(css).toMatch(/\.etch-content li:has\(> input\[type=["]?checkbox["]?\]\)\s*\{\s*list-style: none/)
+  })
+
   it("fournit un thème sombre, déduit d'une palette surchargée", () => {
     const { css } = compile(path)
     expect(css).toContain(".etch-dark .etch")

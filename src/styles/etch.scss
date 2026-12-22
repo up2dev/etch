@@ -371,6 +371,9 @@ $default-dark-colors: (
 
 // Notes de bas de page rendues par renderMarkdown
 .etch-content {
+  // Tâches : la case remplace la puce, comme dans l'éditeur
+  li:has(> input[type="checkbox"]) { list-style: none; }
+
   .footnotes { font-size: 0.875em; }
 
   // Titre « Notes » réservé aux lecteurs d'écran

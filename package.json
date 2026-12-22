@@ -1,6 +1,6 @@
 {
   "name": "@up2dev/etch",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Obsidian-like live preview Markdown editor for Vue 3, built on CodeMirror 6",
   "keywords": [
     "vue",

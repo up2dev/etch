@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+
+Task lists rendered by `renderMarkdown` show their checkbox without a bullet in `.etch-content`.
+
 ## 0.3.1
 
 A table inserted from the toolbar is displayed at once, instead of showing its Markdown.
