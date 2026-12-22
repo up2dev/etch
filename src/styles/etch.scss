@@ -371,8 +371,15 @@ $default-dark-colors: (
 
 // Notes de bas de page rendues par renderMarkdown
 .etch-content {
-  // Tâches : la case remplace la puce, comme dans l'éditeur
-  li:has(> input[type="checkbox"]) { list-style: none; }
+  // Tâches : la case remplace la puce et son retrait, comme dans l'éditeur
+  li:has(> input[type="checkbox"]) {
+    list-style: none;
+    margin-block: 0.35em;
+
+    > input { margin: 0 0.5em 0 0; vertical-align: -0.1em; }
+  }
+  ul:has(> li > input[type="checkbox"]) { padding-left: 0; }
+  li ul:has(> li > input[type="checkbox"]) { padding-left: 1.5em; }
 
   .footnotes { font-size: 0.875em; }
 

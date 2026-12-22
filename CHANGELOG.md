@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3
+
+Task lists rendered by `renderMarkdown` no longer keep the list indent in `.etch-content`, with more space between items; nested task lists keep a small offset.
+
 ## 0.3.2
 
 Task lists rendered by `renderMarkdown` show their checkbox without a bullet in `.etch-content`.
