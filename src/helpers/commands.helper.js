@@ -1,6 +1,7 @@
 import { EditorSelection } from "@codemirror/state"
 import { syntaxTree } from "@codemirror/language"
 import { createTable, serializeTable } from "./table.helper.js"
+import { HIGHLIGHT_EMOJIS, highlightColor } from "../extensions/highlight.js"
 
 /**
  * Commandes CodeMirror : (view) => boolean
@@ -73,6 +74,64 @@ export const toggleBold = wrapInline("**", "StrongEmphasis")
 export const toggleItalic = wrapInline("*", "Emphasis")
 export const toggleStrike = wrapInline("~~", "Strikethrough")
 export const toggleInlineCode = wrapInline("`", "InlineCode")
+
+/** Surligne dans la couleur donnée, ou change la couleur du surlignage sous le curseur. */
+export function highlight(view, color = "yellow") {
+  const { state } = view
+  const range = state.selection.main
+  const node = enclosing(state, range, "Highlight")
+  if (node) {
+    const open = node.firstChild
+    const current = highlightColor(state.sliceDoc(open.to, open.to + 3))
+    view.dispatch({
+      changes: { from: open.to, to: open.to + current.length, insert: HIGHLIGHT_EMOJIS[color] ?? "" },
+      userEvent: "input",
+    })
+    view.focus()
+    return true
+  }
+
+  // Sans sélection, le mot sous le curseur est surligné
+  const target = range.empty ? (wordAt(state, range.head) ?? range) : range
+  const marker = `==${HIGHLIGHT_EMOJIS[color] ?? ""}`
+  view.dispatch(
+    state.update({
+      changes: [
+        { from: target.from, insert: marker },
+        { from: target.to, insert: "==" },
+      ],
+      selection: EditorSelection.range(range.anchor + marker.length, range.head + marker.length),
+      scrollIntoView: true,
+      userEvent: "input",
+    }),
+  )
+  view.focus()
+  return true
+}
+
+/** Retire le surlignage sous le curseur. */
+export function removeHighlight(view) {
+  const { state } = view
+  const node = enclosing(state, state.selection.main, "Highlight")
+  if (!node) return false
+  const open = node.firstChild
+  const close = node.lastChild
+  const { length } = highlightColor(state.sliceDoc(open.to, open.to + 3))
+  view.dispatch({
+    changes: [
+      { from: open.from, to: open.to + length },
+      { from: close.from, to: close.to },
+    ],
+    userEvent: "input",
+  })
+  view.focus()
+  return true
+}
+
+/** Ctrl+Maj+H */
+export function toggleHighlight(view) {
+  return removeHighlight(view) || highlight(view)
+}
 
 /**
  * Code : bloc si la sélection couvre plusieurs lignes ou une ligne vide,
@@ -224,6 +283,7 @@ const FORMATS = {
   StrongEmphasis: "bold",
   Emphasis: "italic",
   Strikethrough: "strike",
+  Highlight: "highlight",
   InlineCode: "code",
   FencedCode: "code",
   Link: "link",
@@ -264,6 +324,8 @@ export const commands = {
   bold: toggleBold,
   italic: toggleItalic,
   strike: toggleStrike,
+  highlight,
+  removeHighlight,
   code: toggleCode,
   heading: cycleHeading,
   quote: toggleQuote,

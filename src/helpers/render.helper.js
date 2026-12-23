@@ -2,6 +2,7 @@ import { Marked } from "marked"
 import markedFootnote from "marked-footnote"
 import DOMPurify from "dompurify"
 import { messages } from "../messages.js"
+import { markedHighlight } from "../extensions/highlight.js"
 
 // Instance dédiée : les règles ci-dessous ne touchent pas le DOMPurify de l'application
 const purify = DOMPurify(window)
@@ -32,7 +33,9 @@ function parser(locale) {
   if (!parsers.has(texts)) {
     parsers.set(
       texts,
-      new Marked({ gfm: true }).use(markedFootnote({ description: texts.footnotes, backRefLabel: texts.footnoteBackLabel })),
+      new Marked({ gfm: true })
+        .use(markedFootnote({ description: texts.footnotes, backRefLabel: texts.footnoteBackLabel }))
+        .use(markedHighlight),
     )
   }
   return parsers.get(texts)
@@ -40,7 +43,8 @@ function parser(locale) {
 
 /**
  * Markdown -> HTML nettoyé, pour l'affichage hors éditeur (v-html).
- * Les attributs data-color des cellules sont conservés, les notes de bas de page rendues.
+ * Les attributs data-color des cellules sont conservés, les notes de bas de page rendues,
+ * le surlignage ==texte== produit <mark>.
  * @param {string} source
  * @param {Object} [options]
  * @param {string} [options.locale] - fr ou en, pour les textes des notes

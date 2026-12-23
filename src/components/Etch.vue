@@ -71,6 +71,7 @@ defineExpose(etch)
       v-model:source="source"
       :etch="api"
       :texts="texts.toolbar"
+      :colors="texts.colors"
       :image="Boolean(uploadImage)"
       @import="model = $event"
       @export="downloadMarkdown(model, filename)"

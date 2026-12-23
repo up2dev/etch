@@ -2,6 +2,7 @@ import { Decoration, EditorView, ViewPlugin, WidgetType } from "@codemirror/view
 import { syntaxTree } from "@codemirror/language"
 import { isOpenClick, openLink, opensOnClick } from "../helpers/link.helper.js"
 import { findFootnote, footnoteLabel, isFootnoteDefinition } from "../helpers/footnote.helper.js"
+import { highlightColor } from "./highlight.js"
 
 const hidden = Decoration.replace({})
 // Syntaxe affichée sous le curseur : atténuée, sans le style du contenu
@@ -149,6 +150,22 @@ export function buildDecorations(state, ranges = [{ from: 0, to: state.doc.lengt
         if (name === "HeaderMark" && node.node.parent?.name.startsWith("ATX")) {
           if (lineTouched(state, node.from)) add(node.from, node.to, syntax)
           else add(node.from, Math.min(node.to + 1, state.doc.lineAt(node.from).to), hidden)
+          return
+        }
+
+        // ==texte== ou ==🔴texte== : marqueurs et émoji de couleur masqués hors du curseur
+        if (name === "Highlight") {
+          const marks = node.node.getChildren("HighlightMark")
+          if (marks.length < 2) return
+          const open = marks[0]
+          const close = marks.at(-1)
+          const { color, length } = highlightColor(state.sliceDoc(open.to, open.to + 3))
+          const start = open.to + length
+          const mark = Decoration.mark({ class: "etch-highlight", attributes: { "data-highlight": color } })
+          if (close.from > start) add(start, close.from, mark)
+          const deco = touches(state, node.from, node.to) ? syntax : hidden
+          add(open.from, start, deco)
+          add(close.from, close.to, deco)
           return
         }
 

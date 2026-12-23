@@ -9,8 +9,9 @@ import { classHighlighter } from "@lezer/highlight"
 import { livePreview } from "../extensions/livePreview.js"
 import { tables } from "../extensions/table.js"
 import { tagCompletion, tagPreview } from "../extensions/tags.js"
+import { Highlight } from "../extensions/highlight.js"
 import { extractTags } from "../helpers/tag.helper.js"
-import { activeFormats, commands, insertHardBreak, insertImage, toggleBold, toggleItalic } from "../helpers/commands.helper.js"
+import { activeFormats, commands, insertHardBreak, insertImage, toggleBold, toggleHighlight, toggleItalic } from "../helpers/commands.helper.js"
 import { directOpen } from "../helpers/link.helper.js"
 import { resolveMessages } from "../messages.js"
 
@@ -67,11 +68,12 @@ export function useEtch(target, { model, source, props }) {
         keymap.of([
           { key: "Mod-b", run: toggleBold },
           { key: "Mod-i", run: toggleItalic },
+          { key: "Mod-Shift-h", run: toggleHighlight },
           { key: "Shift-Enter", run: insertHardBreak },
           ...defaultKeymap,
           ...historyKeymap,
         ]),
-        markdown({ base: markdownLanguage, codeLanguages: languages }),
+        markdown({ base: markdownLanguage, codeLanguages: languages, extensions: [Highlight] }),
         tagCompletion(() => props.tags ?? []),
         syntaxHighlighting(classHighlighter),
         EditorView.lineWrapping,
@@ -135,9 +137,9 @@ export function useEtch(target, { model, source, props }) {
   watch(source, (value) => view.value?.dispatch({ effects: preview.reconfigure(previewExtensions(value)) }))
 
   /** Exécute une commande de la barre d'outils (bold, heading, table...). */
-  function run(name) {
+  function run(name, ...args) {
     if (!view.value || view.value.state.readOnly || !commands[name]) return false
-    return commands[name](view.value)
+    return commands[name](view.value, ...args)
   }
 
   return {

@@ -20,7 +20,15 @@ describe("styles", () => {
       loadPaths: [fileURLToPath(new URL("../src/styles", import.meta.url))],
     })
     expect(css).toContain("--etch-brand-3: #333333")
-    expect(css).not.toContain("blue")
+    expect(css).not.toContain("--etch-blue-")
+  })
+
+  it("déclare les couleurs de surlignage, surchargeables", () => {
+    const loadPaths = [fileURLToPath(new URL("../src/styles", import.meta.url))]
+    expect(compileString(`@use "etch";`, { loadPaths }).css).toContain("--etch-highlight-orange:")
+    const { css } = compileString(`@use "etch" with ($highlight-colors: ("yellow": #ff0));`, { loadPaths })
+    expect(css).toContain("--etch-highlight-yellow: #ff0")
+    expect(css).not.toContain("--etch-highlight-red")
   })
 
   it("retire la puce des tâches dans l'affichage hors éditeur", () => {

@@ -11,6 +11,7 @@ This README summarizes the API. The [user guide](GUIDE.md) covers each use case 
 - Full Markdown (CommonMark + GFM): headings, bold, italic, strikethrough, code, links, images, quotes, lists, checkboxes (done tasks struck through), horizontal rules, hard line breaks.
 - Links open in a new tab with Ctrl + click (Cmd + click on Mac), or a single click in read-only mode or with `click-opens-links`; only http, https, mailto, tel and relative paths are opened.
 - Obsidian-style tags (`#meeting`, `#project/etch`): rendered as labels, autocompletion after `#`, Ctrl + click forwarded to the application.
+- Obsidian-style highlights: `==text==` in yellow, `==🔴text==` with a color emoji (🔴 🟠 🟢 🔵 🟣), chosen from the toolbar or with Ctrl+Shift+H.
 - Footnotes (`[^1]` and `[^1]: text`): references shown as superscript, Ctrl + click jumps between a reference and its footnote.
 - Code blocks with syntax highlighting, languages loaded on demand.
 - Tables edited cell by cell (Shift+Enter for a line break in a cell), or typed in Markdown, resizable columns (right border of the first row), cell menu (button on the active cell, or right click): background color, column alignment, insert and remove rows and columns, merge and split cells, automatic widths, optional header row. A button on hover removes the table (Ctrl+Z restores it).
@@ -42,7 +43,7 @@ const content = ref("# Title")
 </template>
 ```
 
-The toolbar is built in: headings, bold, italic, strikethrough, code, link, quote, lists, checkboxes, table, image (when `upload-image` is set), undo / redo, source view, `.md` import and export. The button of the format under the cursor is highlighted (`aria-pressed`).
+The toolbar is built in: headings, bold, italic, strikethrough, highlight (with a color menu), code, link, quote, lists, checkboxes, table, image (when `upload-image` is set), undo / redo, source view, `.md` import and export. The button of the format under the cursor is highlighted (`aria-pressed`).
 
 ### Props
 
@@ -75,7 +76,7 @@ To control the editor from outside, for example with `toolbar` set to `false`:
 | `focus()` | Focuses the editor |
 | `view` | CodeMirror instance (`EditorView`) |
 
-Shortcuts: `Ctrl+B`, `Ctrl+I`, `Ctrl+Z`, `Ctrl+Y`, `Enter`, which continues lists and quotes, and `Shift+Enter` for a line break without a new paragraph.
+Shortcuts: `Ctrl+B`, `Ctrl+I`, `Ctrl+Shift+H` (highlight), `Ctrl+Z`, `Ctrl+Y`, `Enter`, which continues lists and quotes, and `Shift+Enter` for a line break without a new paragraph.
 
 ### Helpers
 
@@ -122,6 +123,7 @@ Styles are not injected automatically. Three levels of customization:
   --etch-border: #ccc;
   --etch-cell-padding: 2px 6px;
   --etch-active-color: #2563eb; /* active toolbar button */
+  --etch-highlight-yellow: #fef08a; /* highlights: yellow, red, orange, green, blue, purple */
 }
 
 /* 3. Classes (low specificity) */
@@ -136,7 +138,7 @@ Add the `etch-dark` class to the editor, or to an ancestor such as `html` when t
 document.documentElement.classList.toggle("etch-dark", isDark)
 ```
 
-Available classes: `etch-toolbar`, `etch-toolbar__button`, `etch-syntax` (Markdown markers shown under the cursor), `etch-tag`, `etch-footnote-ref`, `etch-footnote-label`, `etch-h1` to `etch-h6`, `etch-strong`, `etch-em`, `etch-strike`, `etch-code`, `etch-link`, `etch-quote`, `etch-codeblock`, `etch-task`, `etch-task-done`, `etch-bullet`, `etch-hr`, `etch-image`, `etch-table`, `etch-table__cell-menu`, `etch-table__remove`, `etch-table__resize`, `etch-menu`. Code highlighting: `tok-*` classes from `@lezer/highlight`.
+Available classes: `etch-toolbar`, `etch-toolbar__button`, `etch-syntax` (Markdown markers shown under the cursor), `etch-tag`, `etch-footnote-ref`, `etch-footnote-label`, `etch-h1` to `etch-h6`, `etch-strong`, `etch-em`, `etch-strike`, `etch-highlight`, `etch-code`, `etch-link`, `etch-quote`, `etch-codeblock`, `etch-task`, `etch-task-done`, `etch-bullet`, `etch-hr`, `etch-image`, `etch-table`, `etch-table__cell-menu`, `etch-table__remove`, `etch-table__resize`, `etch-menu`. Code highlighting: `tok-*` classes from `@lezer/highlight`.
 
 ## Development
 

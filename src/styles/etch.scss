@@ -53,6 +53,16 @@ $default-dark-colors: (
   @return $dark;
 }
 
+// Surlignage ==texte== : couleurs translucides, lisibles en thème clair comme sombre
+$highlight-colors: (
+  "yellow": rgb(250 204 21 / 0.4),
+  "red": rgb(239 68 68 / 0.3),
+  "orange": rgb(249 115 22 / 0.35),
+  "green": rgb(34 197 94 / 0.3),
+  "blue": rgb(59 130 246 / 0.3),
+  "purple": rgb(168 85 247 / 0.3),
+) !default;
+
 .etch,
 .etch-content {
   --etch-font-mono: #{$font-mono};
@@ -63,6 +73,10 @@ $default-dark-colors: (
     @for $i from 1 through 3 {
       --etch-#{$hue}-#{$i}: #{list.nth($levels, $i)};
     }
+  }
+
+  @each $name, $value in $highlight-colors {
+    --etch-highlight-#{$name}: #{$value};
   }
 }
 
@@ -89,6 +103,21 @@ $default-dark-colors: (
       background-color: var(--etch-#{$hue}-#{$i});
       color: var(--etch-cell-color, #1f2937);
     }
+  }
+}
+
+// Surlignage, dans l'éditeur comme à l'affichage (<mark>), et pastilles du menu
+.etch .etch-highlight,
+.etch-content mark {
+  background-color: var(--etch-highlight-yellow);
+  color: inherit;
+  border-radius: 0.2em;
+}
+
+@each $name, $value in $highlight-colors {
+  .etch [data-highlight="#{$name}"],
+  .etch-content mark[data-color="#{$name}"] {
+    background-color: var(--etch-highlight-#{$name});
   }
 }
 
@@ -120,6 +149,24 @@ $default-dark-colors: (
   &:disabled {
     opacity: 0.35;
     cursor: default;
+  }
+}
+
+.etch-toolbar__group {
+  position: relative;
+  display: inline-flex;
+}
+
+// Menu des couleurs de surlignage, sous son bouton (au lieu de la position fixe des menus)
+.etch-menu.etch-toolbar__menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 0;
+  margin-top: 2px;
+
+  .etch-menu__palette {
+    grid-template-columns: repeat(6, 1.5em);
   }
 }
 

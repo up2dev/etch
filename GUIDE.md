@@ -50,7 +50,7 @@ The default language is French; `locale="en"` switches the interface to English 
 
 With no other setting, the user gets:
 
-- the full toolbar (headings, bold, italic, strikethrough, code, link, quote, lists, checkboxes, table, undo, redo, source view, import, export);
+- the full toolbar (headings, bold, italic, strikethrough, highlight, code, link, quote, lists, checkboxes, table, undo, redo, source view, import, export);
 - live rendering, with the syntax shown again under the cursor;
 - editable tables, with colors, merged cells and resizing;
 - links opened with Ctrl + click, tags with autocompletion, footnotes, code highlighting.
@@ -338,6 +338,24 @@ async function handleSubmit() {
 
 Not tags: `# Title` (space after `#`), `#123` (digits only), `a#b` (attached to a word), and any `#` in code, a link or a URL.
 
+## Highlights
+
+Etch reads and writes the highlight syntax of Obsidian. Text between `==` is highlighted in yellow; a color emoji right after the opening `==` changes the color:
+
+```md
+==yellow highlight== ==🔴red== ==🟠orange== ==🟢green== ==🔵blue== ==🟣purple==
+```
+
+In the editor, the `==` and the emoji are hidden when the cursor is elsewhere, like the other Markdown markers. The highlight button opens a color menu: on a word or a selection it applies the color, inside a highlight it changes the color, and "Remove highlight" removes it. Ctrl+Shift+H highlights in yellow, or removes the highlight under the cursor.
+
+`renderMarkdown` produces a `<mark>` element, with `data-color` for colors other than yellow:
+
+```html
+<mark>yellow highlight</mark> <mark data-color="red">red</mark>
+```
+
+This syntax is not standard Markdown: a tool that does not support it shows the `==` and the emoji as they are.
+
 ## Footnotes
 
 A footnote has two parts: a reference in the text, `[^1]`, and its definition at the start of a line, `[^1]: The note.`. The label can be a number or a word (`[^source]`).
@@ -507,9 +525,9 @@ Available keys, defined in `src/messages.js`:
 | --- | --- |
 | General | `placeholder`, `linkHint`, `tagHint`, `cellMenu` |
 | Footnotes | `footnoteHint`, `footnoteBackHint`, `footnotes`, `footnoteBackLabel` (last two used by `renderMarkdown`) |
-| Toolbar (`toolbar`) | `heading`, `bold`, `italic`, `strike`, `code`, `link`, `quote`, `bulletList`, `orderedList`, `taskList`, `table`, `image`, `undo`, `redo`, `source`, `import`, `export` |
+| Toolbar (`toolbar`) | `heading`, `bold`, `italic`, `strike`, `highlight`, `removeHighlight`, `code`, `link`, `quote`, `bulletList`, `orderedList`, `taskList`, `table`, `image`, `undo`, `redo`, `source`, `import`, `export` |
 | Table menu | `noColor`, `insertColumnRight`, `insertRowBelow`, `mergeRight`, `mergeDown`, `splitCell`, `removeRow`, `removeColumn`, `removeTable`, `autoWidths`, `addHeader`, `removeHeader`, `alignLeft`, `alignCenter`, `alignRight` |
-| Colors (`colors`) | `gray`, `blue`, `cyan`, `green`, `yellow`, `red`, `purple` |
+| Colors (`colors`) | `gray`, `blue`, `cyan`, `green`, `yellow`, `orange` (highlights only), `red`, `purple` |
 
 The toolbar follows a language change immediately. The table menu, tooltips and placeholder take the language when the editor is mounted (or when switching to source mode).
 
@@ -528,6 +546,8 @@ SCSS variables, at compile time:
 ```
 
 Replacing `$colors` replaces the whole table menu palette: each hue defines three intensities, from lightest to strongest.
+
+Highlight colors are set with `$highlight-colors`, a map of the six colors (`yellow`, `red`, `orange`, `green`, `blue`, `purple`). The default values are translucent, so they read well on light and dark backgrounds.
 
 CSS variables, at load time or per theme:
 
@@ -555,6 +575,7 @@ CSS variables, at load time or per theme:
 | `--etch-table-gutter` | Left and right table indent |
 | `--etch-<hue>-<1 to 3>` | Cell colors, e.g. `--etch-green-1` |
 | `--etch-cell-color` | Text color of colored cells |
+| `--etch-highlight-<color>` | Highlight colors, e.g. `--etch-highlight-yellow` |
 
 Dark theme: add the `etch-dark` class to the editor, or to an ancestor such as `html` when the whole application switches theme. Cell colors switch to a dark palette with light text, and the table menu, attached to `body`, follows the editor. The rest of the editor already uses the text color of the page.
 
@@ -573,7 +594,7 @@ Classes, for the rest. They have low specificity and can be overridden without `
 .etch-toolbar { background: var(--color-surface); }
 ```
 
-Available classes: `etch-toolbar`, `etch-toolbar__button`, `etch-syntax`, `etch-h1` to `etch-h6`, `etch-strong`, `etch-em`, `etch-strike`, `etch-code`, `etch-codeblock`, `etch-link`, `etch-tag`, `etch-footnote-ref`, `etch-footnote-label`, `etch-quote`, `etch-task`, `etch-task-done`, `etch-bullet`, `etch-hr`, `etch-image`, `etch-table`, `etch-menu`. Code highlighting uses the `tok-*` classes (`tok-keyword`, `tok-string`...).
+Available classes: `etch-toolbar`, `etch-toolbar__button`, `etch-syntax`, `etch-h1` to `etch-h6`, `etch-strong`, `etch-em`, `etch-strike`, `etch-highlight`, `etch-code`, `etch-codeblock`, `etch-link`, `etch-tag`, `etch-footnote-ref`, `etch-footnote-label`, `etch-quote`, `etch-task`, `etch-task-done`, `etch-bullet`, `etch-hr`, `etch-image`, `etch-table`, `etch-menu`. Code highlighting uses the `tok-*` classes (`tok-keyword`, `tok-string`...).
 
 To write all the styles yourself, do not import `style.scss`: the editor stays functional without any stylesheet.
 
@@ -589,6 +610,7 @@ This part can be reused as is in online help. Users do not need to know Markdown
 | Bold | `**text**` | Ctrl+B |
 | Italic | `*text*` | Ctrl+I |
 | Strikethrough | `~~text~~` | Strikethrough button |
+| Highlight | `==text==`, or `==🔴text==` for a color (🔴 🟠 🟢 🔵 🟣) | Highlight button and its color menu, Ctrl+Shift+H |
 | Inline code | `` `code` `` | Code button on a word |
 | Highlighted code block | ```` ```php ```` on a line, the code, then ```` ``` ```` | Code button on several lines |
 | Link | `[text](https://...)` | Link button |

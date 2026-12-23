@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+Highlights with the Obsidian syntax: `==text==` in yellow, `==🔴text==` with a color emoji (🔴 🟠 🟢 🔵 🟣). Markers and emoji are hidden outside the cursor, the toolbar has a highlight button with a color menu, Ctrl+Shift+H highlights or removes the highlight, and `renderMarkdown` produces `<mark>` (with `data-color` for colors other than yellow).
+
+New SCSS variable `$highlight-colors` and CSS variables `--etch-highlight-<color>`. New texts `toolbar.highlight`, `toolbar.removeHighlight` and `colors.orange`.
+
 ## 0.3.3
 
 Task lists rendered by `renderMarkdown` no longer keep the list indent in `.etch-content`, with more space between items; nested task lists keep a small offset.

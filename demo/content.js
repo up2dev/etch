@@ -1,7 +1,7 @@
 export const sample = {
   en: `# Meeting notes
 
-Click anywhere in this text: the **Markdown syntax** comes back where the cursor is, and hides again when you leave. Text can be *italic*, **bold**, ~~struck through~~ or contain \`code\`.
+Click anywhere in this text: the **Markdown syntax** comes back where the cursor is, and hides again when you leave. Text can be *italic*, **bold**, ~~struck through~~, ==highlighted== or ==🟢in color==, or contain \`code\`.
 
 ## Decisions
 
@@ -40,7 +40,7 @@ Tags like #project/etch are suggested as you type after \`#\`. Footnotes work to
 `,
   fr: `# Compte rendu de réunion
 
-Cliquez n'importe où dans ce texte : la **syntaxe Markdown** réapparaît là où se trouve le curseur, et se masque quand vous en sortez. Le texte peut être en *italique*, en **gras**, ~~barré~~ ou contenir du \`code\`.
+Cliquez n'importe où dans ce texte : la **syntaxe Markdown** réapparaît là où se trouve le curseur, et se masque quand vous en sortez. Le texte peut être en *italique*, en **gras**, ~~barré~~, ==surligné== ou ==🟢en couleur==, ou contenir du \`code\`.
 
 ## Décisions
 

@@ -1,6 +1,7 @@
 <script setup>
-import { ref } from "vue"
+import { onBeforeUnmount, ref, watch } from "vue"
 import { icon } from "../icons.js"
+import { HIGHLIGHT_COLORS } from "../extensions/highlight.js"
 
 const emit = defineEmits(["import", "export", "images"])
 const source = defineModel("source", { type: Boolean, default: false })
@@ -13,6 +14,11 @@ const props = defineProps({
   texts: {
     type: Object,
     required: true,
+  },
+  // Noms des couleurs (surlignage)
+  colors: {
+    type: Object,
+    default: () => ({}),
   },
   // Bouton image affiché si l'upload est configuré
   image: {
@@ -36,6 +42,21 @@ const commands = [
 ]
 const importInput = ref(null)
 const imageInput = ref(null)
+
+// Menu des couleurs de surlignage, fermé au clic en dehors
+const palette = ref(false)
+const paletteGroup = ref(null)
+
+function highlight(name, color) {
+  props.etch.run(name, color)
+  palette.value = false
+}
+
+function closePalette(event) {
+  if (!paletteGroup.value?.contains(event.target)) palette.value = false
+}
+watch(palette, (open) => document[open ? "addEventListener" : "removeEventListener"]("mousedown", closePalette))
+onBeforeUnmount(() => document.removeEventListener("mousedown", closePalette))
 
 async function onImport(event) {
   const [file] = event.target.files
@@ -65,6 +86,43 @@ function onImages(event) {
       @mousedown.prevent
       @click="props.etch.run(name)"
     />
+    <span ref="paletteGroup" class="etch-toolbar__group">
+      <button
+        type="button"
+        class="etch-toolbar__button"
+        data-command="highlight"
+        :title="texts.highlight"
+        :aria-label="texts.highlight"
+        :aria-expanded="palette"
+        :aria-pressed="Boolean(props.etch.active.highlight)"
+        :disabled="source"
+        v-html="icon('highlight')"
+        @mousedown.prevent
+        @click="palette = !palette"
+      />
+      <span v-if="palette" class="etch-menu etch-toolbar__menu" @mousedown.prevent>
+        <span class="etch-menu__palette">
+          <button
+            v-for="color in HIGHLIGHT_COLORS"
+            :key="color"
+            type="button"
+            class="etch-menu__swatch"
+            :data-highlight="color"
+            :title="colors[color]"
+            :aria-label="colors[color]"
+            @click="highlight('highlight', color)"
+          />
+        </span>
+        <button
+          v-if="props.etch.active.highlight"
+          type="button"
+          class="etch-menu__item"
+          @click="highlight('removeHighlight')"
+        >
+          {{ texts.removeHighlight }}
+        </button>
+      </span>
+    </span>
     <button
       v-if="image"
       type="button"
