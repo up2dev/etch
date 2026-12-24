@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/up2dev/etch/main/demo/logo.svg" alt="Etch logo" width="64">
+
 # Etch
 
 Markdown editor for Vue 3 with live preview: the syntax is hidden and rendered, then shown again where the cursor is. Built on CodeMirror 6.
